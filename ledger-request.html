@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Ledger Change Request | City Wide Facility Solutions</title>
+<!-- build 2026-12-03-ledger: vendor ledger change request. Reached from the button on the monthly
+     ledger letter (PandaDoc). Not on the hub menu on purpose. One request holds one or more
+     items (missing invoice, wrong amount, question about a deduction and so on); each item shows
+     only the fields that item needs. Posts kind lcr_submit to the team backend (LedgerRequests.gs),
+     which emails the FSM, Angel, Robert and TJ at once and raises an Ops Hub alert for the FSM.
+     Nothing is fetched before the page paints. The FSM list is written into the page and is
+     refreshed in the background from kind lcr_fsms (cached 12 hours).
+     Vendor rule kept: every identifying input is free text. No vendor or account lists.
+     Deep link: ?market=lv | nnv -->
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<style>
+:root{--red:#D22730;--red-dark:#B01F27;--black:#2D2A26;--grey:#636466;--light:#F5F5F5;--border:#E5E5E5;--line:#BDBBB8;
+--shadow:0 1px 3px rgba(45,42,38,.08),0 4px 14px rgba(45,42,38,.06)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:Verdana,'Liberation Sans','DejaVu Sans',Geneva,Tahoma,sans-serif;color:var(--black);background:var(--light);font-size:15px;line-height:1.6}
+.head{background:#FFFFFF;border-bottom:1px solid var(--border)}
+.head .bar{max-width:760px;margin:0 auto;padding:0 20px;height:60px;display:flex;align-items:center;gap:16px}
+.head img{height:36px;width:auto;flex:none}
+.head .t{font-size:12px;font-weight:700;color:var(--grey);border-left:2px solid var(--border);padding-left:16px;white-space:nowrap}
+.head a.back{margin-left:auto;font-size:13px;font-weight:700;color:var(--black);text-decoration:none;border:1px solid var(--border);border-radius:6px;padding:0 12px;min-height:44px;display:inline-flex;align-items:center;background:#FFFFFF;white-space:nowrap}
+.wrap{max-width:760px;margin:0 auto;padding:24px 20px 8px}
+h1{font-size:28px;line-height:1.25}
+.lede{font-size:15px;color:var(--grey);margin-top:8px;max-width:620px}
+.card{background:#FFFFFF;border:1px solid var(--border);border-radius:11px;box-shadow:var(--shadow);padding:20px;margin-top:20px}
+.card h2{font-size:21px;line-height:1.3}
+.card .sub{font-size:13px;color:var(--grey);margin-top:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.f{margin-top:16px;min-width:0}
+.f.wide{grid-column:1/-1}
+.f>label,.f>.lab{display:block;font-size:13px;font-weight:700;margin-bottom:4px}
+.req{color:var(--red)}
+.opt{font-weight:400;color:var(--grey)}
+input[type=text],input[type=email],input[type=tel],input[type=date],select,textarea{width:100%;font-family:inherit;font-size:16px;color:var(--black);background:#FFFFFF;border:1.5px solid var(--line);border-radius:6px;padding:0 12px;min-height:44px;outline:none}
+textarea{padding:12px;min-height:88px;resize:vertical;line-height:1.5}
+select{-webkit-appearance:none;appearance:none;padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232D2A26' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:18px}
+input:focus,select:focus,textarea:focus{border-color:var(--black);box-shadow:0 0 0 3px rgba(45,42,38,.12)}
+.bad input,.bad select,.bad textarea,.bad .chips{border-color:var(--red)}
+.hint{font-size:12px;color:var(--grey);margin-top:4px}
+.err{display:none;font-size:13px;font-weight:700;color:var(--red);margin-top:4px}
+.bad .err{display:block}
+.money{position:relative}
+.money span{position:absolute;left:12px;top:0;height:44px;display:flex;align-items:center;font-size:16px;color:var(--grey);pointer-events:none}
+.money input{padding-left:26px}
+/* two way and many way pickers */
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button,.chips button{font-family:inherit;font-size:13px;font-weight:700;color:var(--black);background:#FFFFFF;border:1.5px solid var(--line);border-radius:18px;min-height:44px;padding:0 16px;cursor:pointer}
+.seg button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--black);border-color:var(--black);color:#FFFFFF}
+.chips{display:flex;gap:8px;flex-wrap:wrap;border:1.5px solid transparent;border-radius:11px}
+.bad .chips{padding:8px}
+/* one item */
+.item{border:1.5px solid var(--border);border-radius:11px;padding:16px;margin-top:16px;background:#FFFFFF}
+.item .top{display:flex;align-items:center;gap:12px}
+.item .top b{font-size:17px}
+.item .rm{margin-left:auto;font-family:inherit;font-size:13px;font-weight:700;color:var(--black);background:#FFFFFF;border:1px solid var(--border);border-radius:6px;min-height:44px;padding:0 12px;cursor:pointer}
+.item .note{font-size:13px;background:var(--light);border-radius:6px;padding:12px;margin-top:16px}
+.filebox{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.filebox .pick{font-family:inherit;font-size:13px;font-weight:700;color:var(--black);background:#FFFFFF;border:1.5px solid var(--line);border-radius:6px;min-height:44px;padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.filebox .pick svg{width:18px;height:18px}
+.filebox .fn{font-size:13px;color:var(--grey);min-width:0;overflow-wrap:anywhere}
+.filebox .x{font-family:inherit;font-size:13px;font-weight:700;background:none;border:none;color:var(--black);text-decoration:underline;cursor:pointer;min-height:44px;padding:0 4px}
+.add{font-family:inherit;font-size:15px;font-weight:700;color:var(--black);background:#FFFFFF;border:1.5px dashed var(--line);border-radius:11px;min-height:52px;width:100%;margin-top:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.add svg{width:18px;height:18px}
+.submitbar{margin:24px 0 8px}
+#send{font-family:inherit;font-size:17px;font-weight:700;background:var(--red);color:#FFFFFF;border:none;border-radius:6px;min-height:52px;padding:0 32px;cursor:pointer;width:100%}
+#send[disabled]{opacity:.6;cursor:wait}
+#formErr{display:none;font-size:13px;font-weight:700;color:var(--red);margin-bottom:12px}
+#formErr.on{display:block}
+.fine{font-size:12px;color:var(--grey);margin-top:12px;text-align:center}
+#done{display:none;text-align:center;padding:36px 20px}
+#done .chk{width:56px;height:56px;border-radius:50%;background:var(--black);color:#FFFFFF;display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+#done .chk svg{width:28px;height:28px}
+#done h2{font-size:21px}
+#done p{font-size:15px;color:var(--grey);margin-top:8px}
+#done .ref{display:inline-block;font-size:15px;font-weight:700;color:var(--black);background:var(--light);border-radius:6px;padding:8px 16px;margin-top:16px}
+#done .again{font-family:inherit;font-size:15px;font-weight:700;color:var(--black);background:#FFFFFF;border:1.5px solid var(--line);border-radius:6px;min-height:44px;padding:0 20px;cursor:pointer;margin-top:20px}
+#done a{display:block;font-size:13px;font-weight:700;color:var(--black);margin-top:16px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.foot{text-align:center;font-size:12px;color:var(--grey);padding:24px 20px 32px}
+.foot a{color:var(--grey)}
+@media(hover:hover){
+.head a.back:hover,.item .rm:hover,.filebox .pick:hover,#done .again:hover{border-color:var(--black)}
+.seg button:hover,.chips button:hover,.add:hover{border-color:var(--black)}
+#send:hover{background:var(--red-dark)}
+}
+@media(max-width:620px){
+.grid{grid-template-columns:1fr}
+.head .t{display:none}
+.head .bar{padding:0 16px;gap:12px}
+.head img{height:30px}
+h1{font-size:21px}
+.card{padding:16px}
+.item{padding:12px}
+}
+@media(prefers-reduced-motion:no-preference){.item.new{animation:in .18s ease-out}}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+</style>
+<link rel="stylesheet" href="https://citywidelv.github.io/cw-base.css">
+</head>
+<body>
+<header class="head"><div class="bar">
+  <a href="index.html"><img src="https://emailer.emfluence.com/clients/citywide/uploadedfiles/signature_logo.png" alt="City Wide Facility Solutions"></a>
+  <a class="back" href="index.html">Vendor Hub</a>
+</div></header>
+
+<main class="wrap">
+<div id="formWrap">
+<h1>Ledger Change Request</h1>
+<p class="lede">Have a question about your ledger, or see something that needs to change? Tell us here. Add one item for each thing you want us to look at. Your City Wide manager gets it right away.</p>
+
+<form id="frm" novalidate autocomplete="on">
+<div class="card">
+  <h2>Your company</h2>
+  <div class="grid">
+    <div class="f wide" id="f_company"><label for="company">Company name <span class="req">*</span></label>
+      <input type="text" id="company" maxlength="140" autocomplete="organization">
+      <div class="hint">Type it the way it shows on your ledger.</div><div class="err">Type your company name.</div></div>
+    <div class="f wide" id="f_market"><span class="lab" id="marketLab">Where do you work for City Wide? <span class="req">*</span></span>
+      <div class="seg" role="group" aria-labelledby="marketLab">
+        <button type="button" data-market="lv" aria-pressed="false">Las Vegas</button>
+        <button type="button" data-market="nnv" aria-pressed="false">Northern Nevada (Reno)</button>
+      </div><div class="err">Choose Las Vegas or Northern Nevada.</div></div>
+    <div class="f" id="f_contact"><label for="contact">Your name <span class="req">*</span></label>
+      <input type="text" id="contact" maxlength="100" autocomplete="name"><div class="err">Type your name.</div></div>
+    <div class="f" id="f_phone"><label for="phone">Phone <span class="opt">(optional)</span></label>
+      <input type="tel" id="phone" maxlength="40" autocomplete="tel" inputmode="tel"></div>
+    <div class="f wide" id="f_email"><label for="email">Email <span class="req">*</span></label>
+      <input type="email" id="email" maxlength="160" autocomplete="email" inputmode="email">
+      <div class="hint">We reply to this address.</div><div class="err">Type an email address we can reply to.</div></div>
+    <div class="f wide" id="f_fsm"><label for="fsm">Your City Wide manager</label>
+      <select id="fsm"><option value="">I am not sure</option></select>
+      <div class="hint">This is the Facility Solutions Manager you work with. If you are not sure, leave it and we will route it.</div></div>
+  </div>
+  <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input type="text" id="website" tabindex="-1" autocomplete="off"></div>
+</div>
+
+<div class="card">
+  <h2>What needs to change</h2>
+  <p class="sub">One item for each question or change. You can add as many as you need.</p>
+  <div id="items"></div>
+  <button type="button" class="add" id="addBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add another item</button>
+</div>
+
+<div class="submitbar">
+  <div id="formErr" role="alert"></div>
+  <button type="submit" id="send">Send request</button>
+  <p class="fine">Do not type bank account numbers on this form.</p>
+</div>
+</form>
+</div>
+
+<div class="card" id="done" role="status" tabindex="-1">
+  <div class="chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+  <h2>We got your request</h2>
+  <p id="doneMsg"></p>
+  <div class="ref" id="doneRef"></div>
+  <div><button type="button" class="again" id="againBtn">Send another request</button></div>
+  <a href="index.html">Back to the Vendor Hub</a>
+</div>
+</main>
+<div class="foot">City Wide Facility Solutions &middot; Las Vegas &amp; Northern Nevada &middot; <a href="https://www.gocitywide.com" target="_blank" rel="noopener">GoCityWide.com</a></div>
+
+<script>
+(function(){
+"use strict";
+var WEBHOOK = "https://script.google.com/macros/s/AKfycbzfNnrpidCbWB1DeUNgXvRhDFMQgApfpn-3C9GU45wMEHcJpWFl8ZQVo6PUBSRfEVfRdg/exec";
+var ME_KEY = "cwLedgerReqMe", DRAFT_KEY = "cwLedgerReqDraft", FSM_KEY = "cwLedgerReqFsms";
+var MAX_ITEMS = 15, MAX_PDF = 6 * 1024 * 1024;
+/* Written into the page so the list shows at once. Refreshed in the background from the team roster. */
+var FSMS = [
+ {key:"alex",name:"Alex Manon",market:"lv"},
+ {key:"brett",name:"Brett Stephens",market:"lv"},
+ {key:"jake",name:"Jake Schmidt",market:"lv"},
+ {key:"robert",name:"Robert Krause",market:"lv"},
+ {key:"jeremy",name:"Jeremy Walker",market:"nnv"}
+];
+var DEDUCTIONS = ["Supplies or shop order","Performance deposit","Orientation fee","Insurance","Background check or name badge","Approved apparel","Re-inspection or service charge","Other","I am not sure"];
+var ASKS = ["Explain it to me","I think the amount is wrong","I think it should not be on my ledger"];
+/* f = the fields this kind of item shows, in order. need = fields that must be filled. */
+var TYPES = [
+ {k:"missing_invoice", t:"Invoice missing from my ledger",
+  f:["account","months","ref","date1","amt_exp","file","details"], need:["account"],
+  L:{ref:"Invoice number", date1:"Invoice date", amt_exp:"Invoice amount", file:"Copy of the invoice"}},
+ {k:"wrong_amount", t:"Wrong amount for an account",
+  f:["account","months","amt_led","amt_exp","details","file"], need:["account"],
+  L:{amt_led:"Amount on your ledger", amt_exp:"Amount you expected"}},
+ {k:"missing_account", t:"Account missing from my ledger",
+  f:["account","months","date1","amt_exp","details"], need:["account"],
+  L:{date1:"First day you cleaned it", amt_exp:"Monthly pay you expected"}},
+ {k:"not_my_account", t:"Account on my ledger is not mine",
+  f:["account","months","date1","amt_led","details"], need:["account"],
+  L:{date1:"Last day you cleaned it", amt_led:"Amount on your ledger"}},
+ {k:"partial_month", t:"Started or stopped mid-month",
+  f:["account","months","date1","date2","amt_led","amt_exp","details"], need:["account"],
+  L:{date1:"First day you cleaned it", date2:"Last day you cleaned it", amt_led:"Amount on your ledger", amt_exp:"Amount you expected"}},
+ {k:"rate_change", t:"Pay changed, ledger shows old pay",
+  f:["account","months","date1","amt_led","amt_exp","details"], need:["account"],
+  L:{date1:"Date the new pay started", amt_led:"Amount on your ledger", amt_exp:"Amount it should be"}},
+ {k:"extra_work", t:"Extra work or work ticket not paid",
+  f:["account","months","ref","date1","amt_exp","reqby","file","details"], need:["account"],
+  L:{ref:"Work ticket or invoice number", date1:"Date the work was done", amt_exp:"Amount you expected", reqby:"Who at City Wide asked for the work", file:"Photo or copy of the ticket or invoice"}},
+ {k:"deduction", t:"Question about a deduction",
+  f:["dtype","ask","months","amt_led","account","details","file"], need:["dtype","ask"],
+  L:{amt_led:"Amount of the deduction", account:"Account it is tied to"}, O:{account:1}},
+ {k:"duplicate", t:"Something shows twice",
+  f:["account","months","amt_led","details"], need:[],
+  L:{amt_led:"Amount that shows twice", account:"Account or item that shows twice"}},
+ {k:"payment", t:"Payment missing or does not match",
+  f:["months","amt_led","amt_exp","details"], need:[],
+  L:{amt_led:"Total on your ledger", amt_exp:"Amount you received"},
+  note:"Do not type bank account numbers here. Your City Wide manager will contact you if we need anything else."},
+ {k:"other", t:"Something else",
+  f:["account","months","details","file"], need:["details"], O:{account:1},
+  L:{details:"What needs to change"}}
+];
+var DEF = {account:"Account or building name", months:"Which month does this affect?", ref:"Invoice number", date1:"Date", date2:"Date",
+  amt_led:"Amount on your ledger", amt_exp:"Amount you expected", dtype:"Which deduction or charge?", ask:"What would you like us to do?",
+  reqby:"Who at City Wide asked for the work", file:"Photo or file", details:"Anything else we should know"};
+var MSG = {account:"Type the account or building name.", months:"Choose at least one month.", dtype:"Choose the deduction or charge.", ask:"Choose one.", details:"Tell us what needs to change."};
+
+function $(id){ return document.getElementById(id); }
+function el(tag, attrs, kids){
+  var e = document.createElement(tag), k;
+  if(attrs) for(k in attrs){ if(k === "text") e.textContent = attrs[k]; else if(k === "cls") e.className = attrs[k]; else e.setAttribute(k, attrs[k]); }
+  (kids || []).forEach(function(c){ if(c) e.appendChild(c); });
+  return e;
+}
+function lsGet(k){ try{ return JSON.parse(localStorage.getItem(k) || "null"); }catch(e){ return null; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+function typeOf(k){ for(var i = 0; i < TYPES.length; i++) if(TYPES[i].k === k) return TYPES[i]; return null; }
+
+/* ---------- months: this month and the five before it, newest first ---------- */
+var MONTHS = (function(){
+  var names = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], out = [], d = new Date();
+  var y = d.getFullYear(), m = d.getMonth();
+  for(var i = 0; i < 6; i++){
+    out.push({v: y + "-" + (m + 1 < 10 ? "0" : "") + (m + 1), t: names[m] + " " + y});
+    m--; if(m < 0){ m = 11; y--; }
+  }
+  out.push({v:"earlier", t:"Earlier"});
+  return out;
+})();
+
+/* ---------- state ---------- */
+var S = { market:"", items:[] }, UID = 0, sending = false;
+var clientId = "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+function newItem(copyFrom){
+  return { id: ++UID, type:"", account:"", months: copyFrom ? copyFrom.months.slice() : [], ref:"", date1:"", date2:"",
+    amt_led:"", amt_exp:"", dtype:"", ask:"", reqby:"", details:"", file:null };
+}
+
+/* ---------- company card ---------- */
+function setMarket(m){
+  S.market = (m === "nnv" || m === "lv") ? m : "";
+  Array.prototype.forEach.call(document.querySelectorAll(".seg button"), function(b){ b.setAttribute("aria-pressed", String(b.getAttribute("data-market") === S.market)); });
+  $("f_market").classList.remove("bad");
+  fillFsms();
+}
+function fillFsms(){
+  var sel = $("fsm"), keep = sel.value;
+  while(sel.options.length > 1) sel.remove(1);
+  FSMS.filter(function(f){ return !S.market || f.market === S.market; })
+    .forEach(function(f){ sel.appendChild(el("option", {value:f.key, text:f.name})); });
+  sel.value = keep; if(sel.value !== keep) sel.value = "";
+}
+Array.prototype.forEach.call(document.querySelectorAll(".seg button"), function(b){
+  b.addEventListener("click", function(){ setMarket(b.getAttribute("data-market")); saveDraft(); });
+});
+
+/* ---------- one item ---------- */
+function field(it, key, T){
+  var id = "i" + it.id + "_" + key, label = (T.L && T.L[key]) || DEF[key];
+  var must = key === "months" || T.need.indexOf(key) >= 0;
+  var wrap = el("div", {cls:"f" + (key === "account" || key === "months" || key === "details" || key === "file" || key === "dtype" || key === "ask" ? " wide" : ""), id:"f_" + id});
+  var lab = el(key === "months" ? "span" : "label", {cls: key === "months" ? "lab" : "", text: label + " "});
+  if(key === "months") lab.id = id + "_lab"; else lab.setAttribute("for", id);
+  if(must) lab.appendChild(el("span", {cls:"req", text:"*"}));
+  else lab.appendChild(el("span", {cls:"opt", text:"(optional)"}));
+  wrap.appendChild(lab);
+  var inp;
+  if(key === "months"){
+    var chips = el("div", {cls:"chips", role:"group", "aria-labelledby": id + "_lab"});
+    MONTHS.forEach(function(m){
+      var b = el("button", {type:"button", "aria-pressed": String(it.months.indexOf(m.v) >= 0), text:m.t});
+      b.addEventListener("click", function(){
+        var at = it.months.indexOf(m.v);
+        if(at >= 0) it.months.splice(at, 1); else it.months.push(m.v);
+        b.setAttribute("aria-pressed", String(at < 0));
+        wrap.classList.remove("bad"); saveDraft();
+      });
+      chips.appendChild(b);
+    });
+    wrap.appendChild(chips);
+  } else if(key === "dtype" || key === "ask"){
+    inp = el("select", {id:id});
+    inp.appendChild(el("option", {value:"", text:"Choose one"}));
+    (key === "dtype" ? DEDUCTIONS : ASKS).forEach(function(o){ inp.appendChild(el("option", {value:o, text:o})); });
+    inp.value = it[key];
+    wrap.appendChild(inp);
+  } else if(key === "amt_led" || key === "amt_exp"){
+    inp = el("input", {type:"text", id:id, inputmode:"decimal", maxlength:"14", autocomplete:"off", placeholder:"0.00"});
+    inp.value = it[key];
+    inp.addEventListener("input", function(){ it[key] = inp.value.replace(/[^0-9.]/g, ""); });
+    inp.addEventListener("blur", function(){
+      var n = inp.value.replace(/[^0-9.]/g, "");
+      if(n && !isNaN(Number(n))) inp.value = Number(n).toFixed(2); else if(inp.value) inp.value = "";
+      it[key] = inp.value; saveDraft();
+    });
+    wrap.appendChild(el("div", {cls:"money"}, [el("span", {text:"$", "aria-hidden":"true"}), inp]));
+  } else if(key === "date1" || key === "date2"){
+    inp = el("input", {type:"date", id:id}); inp.value = it[key]; wrap.appendChild(inp);
+  } else if(key === "details"){
+    inp = el("textarea", {id:id, maxlength:"1500", rows:"3"}); inp.value = it.details; wrap.appendChild(inp);
+  } else if(key === "file"){
+    wrap.appendChild(fileBox(it, id));
+    wrap.appendChild(el("div", {cls:"hint", text:"A photo or PDF helps us fix it faster."}));
+  } else {
+    inp = el("input", {type:"text", id:id, maxlength: key === "account" ? "140" : "80", autocomplete:"off"});
+    inp.value = it[key]; wrap.appendChild(inp);
+    if(key === "account") wrap.appendChild(el("div", {cls:"hint", text:"Type it the way it shows on your ledger."}));
+  }
+  if(inp && key !== "amt_led" && key !== "amt_exp"){
+    inp.addEventListener(inp.tagName === "SELECT" || inp.type === "date" ? "change" : "input", function(){ it[key] = inp.value; wrap.classList.remove("bad"); saveDraft(); });
+  }
+  if(MSG[key]) wrap.appendChild(el("div", {cls:"err", text: MSG[key]}));
+  return wrap;
+}
+function fileBox(it, id){
+  var box = el("div", {cls:"filebox"});
+  var input = el("input", {type:"file", id:id, accept:"image/*,application/pdf", cls:"hp", tabindex:"-1"});
+  var pick = el("button", {type:"button", cls:"pick"});
+  pick.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>';
+  pick.appendChild(document.createTextNode("Add a photo or file"));
+  var fn = el("span", {cls:"fn"}), x = el("button", {type:"button", cls:"x", text:"Remove"});
+  function paint(msg){
+    fn.textContent = msg || (it.file ? it.file.name : "");
+    x.style.display = it.file ? "" : "none";
+    pick.lastChild.nodeValue = it.file ? "Change file" : "Add a photo or file";
+  }
+  pick.addEventListener("click", function(){ input.click(); });
+  x.addEventListener("click", function(){ it.file = null; input.value = ""; paint(); });
+  input.addEventListener("change", function(){
+    var f = input.files && input.files[0];
+    if(!f) return;
+    paint("Reading the file...");
+    readFile(f, function(res, err){
+      if(err){ it.file = null; input.value = ""; paint(err); return; }
+      it.file = res; paint();
+    });
+  });
+  box.appendChild(input); box.appendChild(pick); box.appendChild(fn); box.appendChild(x);
+  paint();
+  return box;
+}
+/* Photos are shrunk on the phone before they are sent, so a large camera photo still goes through. */
+function readFile(f, cb){
+  var isPdf = f.type === "application/pdf" || /\.pdf$/i.test(f.name);
+  var isImg = /^image\//.test(f.type);
+  if(!isPdf && !isImg) return cb(null, "Only photos and PDF files can be attached.");
+  if(isPdf){
+    if(f.size > MAX_PDF) return cb(null, "That PDF is too large. Keep it under 6 MB.");
+    var r = new FileReader();
+    r.onload = function(){ cb({name:f.name, type:"application/pdf", data:String(r.result).split(",")[1] || ""}); };
+    r.onerror = function(){ cb(null, "That file could not be read. Try another one."); };
+    r.readAsDataURL(f);
+    return;
+  }
+  var url = URL.createObjectURL(f), img = new Image();
+  img.onload = function(){
+    var max = 1800, w = img.naturalWidth, h = img.naturalHeight, s = Math.min(1, max / Math.max(w, h));
+    var c = document.createElement("canvas"); c.width = Math.round(w * s); c.height = Math.round(h * s);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    var data = c.toDataURL("image/jpeg", 0.82).split(",")[1] || "";
+    cb({name: f.name.replace(/\.[^.]+$/, "") + ".jpg", type:"image/jpeg", data:data});
+  };
+  img.onerror = function(){ URL.revokeObjectURL(url); cb(null, "That photo could not be read. Try a JPG, a PNG or a PDF."); };
+  img.src = url;
+}
+function renderItem(it, fresh){
+  var n = S.items.indexOf(it) + 1;
+  var box = el("div", {cls:"item" + (fresh ? " new" : ""), id:"item" + it.id});
+  var top = el("div", {cls:"top"}, [el("b", {text:"Item " + n})]);
+  if(S.items.length > 1){
+    var rm = el("button", {type:"button", cls:"rm", text:"Remove", "aria-label":"Remove item " + n});
+    rm.addEventListener("click", function(){
+      S.items.splice(S.items.indexOf(it), 1);
+      renderItems(); saveDraft();
+      var b = $("addBtn"); if(b) b.focus();
+    });
+    top.appendChild(rm);
+  }
+  box.appendChild(top);
+  var tid = "i" + it.id + "_type";
+  var tw = el("div", {cls:"f", id:"f_" + tid});
+  var tl = el("label", {"for":tid, text:"What is this about? "}); tl.appendChild(el("span", {cls:"req", text:"*"}));
+  var sel = el("select", {id:tid});
+  sel.appendChild(el("option", {value:"", text:"Choose one"}));
+  TYPES.forEach(function(T){ sel.appendChild(el("option", {value:T.k, text:T.t})); });
+  sel.value = it.type;
+  tw.appendChild(tl); tw.appendChild(sel); tw.appendChild(el("div", {cls:"err", text:"Choose what this item is about."}));
+  box.appendChild(tw);
+  var body = el("div", {cls:"grid"});
+  box.appendChild(body);
+  function paintBody(){
+    body.innerHTML = "";
+    var old = box.querySelector(".note"); if(old) old.parentNode.removeChild(old);
+    var T = typeOf(it.type);
+    if(!T) return;
+    T.f.forEach(function(k){ body.appendChild(field(it, k, T)); });
+    if(T.note) box.appendChild(el("div", {cls:"note", text:T.note}));
+  }
+  sel.addEventListener("change", function(){ it.type = sel.value; tw.classList.remove("bad"); paintBody(); saveDraft(); });
+  paintBody();
+  return box;
+}
+function renderItems(freshId){
+  var host = $("items"); host.innerHTML = "";
+  S.items.forEach(function(it){ host.appendChild(renderItem(it, it.id === freshId)); });
+  $("addBtn").style.display = S.items.length >= MAX_ITEMS ? "none" : "";
+}
+$("addBtn").addEventListener("click", function(){
+  var it = newItem(S.items[S.items.length - 1]);
+  S.items.push(it); renderItems(it.id); saveDraft();
+  var s = $("i" + it.id + "_type"); if(s){ s.focus(); try{ $("item" + it.id).scrollIntoView({block:"start", behavior:"smooth"}); }catch(e){} }
+});
+
+/* ---------- remember and draft ---------- */
+var TOP = ["company","contact","phone","email"];
+function saveDraft(){
+  var d = { market:S.market, fsm:$("fsm").value, items:S.items.map(function(it){ var o = {}; for(var k in it) if(k !== "file" && k !== "id") o[k] = it[k]; return o; }) };
+  TOP.forEach(function(k){ d[k] = $(k).value; });
+  lsSet(DRAFT_KEY, d);
+  if(!sending) say("");
+}
+function restore(){
+  var me = lsGet(ME_KEY) || {}, d = lsGet(DRAFT_KEY) || {};
+  TOP.forEach(function(k){ $(k).value = d[k] || me[k] || ""; });
+  var q = (location.search.match(/[?&]market=(lv|nnv)/) || [])[1];
+  setMarket(q || d.market || me.market || "");
+  $("fsm").value = d.fsm || me.fsm || "";
+  (Array.isArray(d.items) ? d.items : []).slice(0, MAX_ITEMS).forEach(function(o){
+    var it = newItem(); for(var k in o) if(k in it && k !== "id" && k !== "file") it[k] = o[k];
+    if(!Array.isArray(it.months)) it.months = [];
+    S.items.push(it);
+  });
+  if(!S.items.length) S.items.push(newItem());
+  renderItems();
+}
+TOP.forEach(function(k){ $(k).addEventListener("input", function(){ $("f_" + k).classList.remove("bad"); saveDraft(); }); });
+$("fsm").addEventListener("change", saveDraft);
+
+/* ---------- check and send ---------- */
+function mark(id){ var w = $(id); if(w) w.classList.add("bad"); return id; }
+function check(){
+  var first = "";
+  function bad(wrapId){ mark(wrapId); if(!first) first = wrapId; }
+  Array.prototype.forEach.call(document.querySelectorAll(".bad"), function(e){ e.classList.remove("bad"); });
+  if(!$("company").value.trim()) bad("f_company");
+  if(!S.market) bad("f_market");
+  if(!$("contact").value.trim()) bad("f_contact");
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($("email").value.trim())) bad("f_email");
+  S.items.forEach(function(it){
+    var T = typeOf(it.type), p = "f_i" + it.id + "_";
+    if(!T){ bad(p + "type"); return; }
+    if(!it.months.length) bad(p + "months");
+    T.need.forEach(function(k){ if(!String(it[k] || "").trim()) bad(p + k); });
+  });
+  return first;
+}
+function say(m){ var e = $("formErr"); e.textContent = m || ""; e.className = m ? "on" : ""; }
+$("frm").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  if(sending) return;
+  var first = check();
+  if(first){
+    say("Some answers are missing. They are marked in red.");
+    var w = $(first), t = w && w.querySelector("input,select,textarea,button");
+    if(w){ try{ w.scrollIntoView({block:"center", behavior:"smooth"}); }catch(e){} }
+    if(t){ try{ t.focus({preventScroll:true}); }catch(e){ t.focus(); } }
+    return;
+  }
+  say("");
+  var body = { kind:"lcr_submit", client_id:clientId, website:$("website").value, market:S.market, fsm:$("fsm").value,
+    company:$("company").value.trim(), contact_name:$("contact").value.trim(), email:$("email").value.trim(), phone:$("phone").value.trim(),
+    entries:S.items.map(function(it){
+      var T = typeOf(it.type), o = { type:it.type, months:it.months.slice() };
+      var map = {account:"account", ref:"reference_no", date1:"date_1", date2:"date_2", amt_led:"amount_on_ledger", amt_exp:"amount_expected", dtype:"deduction_type", ask:"ask", reqby:"requested_by", details:"details"};
+      T.f.forEach(function(k){ if(map[k]) o[map[k]] = String(it[k] || "").trim(); });
+      if(T.f.indexOf("file") >= 0 && it.file) o.file = it.file;
+      return o;
+    }) };
+  sending = true;
+  var btn = $("send"); btn.disabled = true; btn.textContent = "Sending...";
+  fetch(WEBHOOK, { method:"POST", headers:{"Content-Type":"text/plain"}, body: JSON.stringify(body) })
+    .then(function(r){ return r.json(); })
+    .then(function(r){
+      sending = false; btn.disabled = false; btn.textContent = "Send request";
+      if(!r || !r.ok){ say((r && r.error) || "We could not send your request. Please try again."); return; }
+      var me = { market:S.market, fsm:$("fsm").value }; TOP.forEach(function(k){ me[k] = $(k).value.trim(); });
+      lsSet(ME_KEY, me); lsDel(DRAFT_KEY);
+      $("doneMsg").textContent = (r.fsm ? r.fsm + " at City Wide has your request." : "City Wide has your request.") + " We will reply to " + body.email + ".";
+      $("doneRef").textContent = "Request number " + r.id;
+      $("formWrap").style.display = "none"; $("done").style.display = "block";
+      try{ window.scrollTo(0, 0); $("done").focus(); }catch(e){}
+    })
+    .catch(function(){
+      sending = false; btn.disabled = false; btn.textContent = "Send request";
+      say("We could not reach City Wide. Check your connection and press Send request again. Your answers are still here.");
+    });
+});
+$("againBtn").addEventListener("click", function(){
+  clientId = "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  S.items = [newItem()]; renderItems();
+  $("done").style.display = "none"; $("formWrap").style.display = "";
+  try{ window.scrollTo(0, 0); }catch(e){}
+});
+
+/* ---------- start ---------- */
+var cached = lsGet(FSM_KEY);
+if(cached && Array.isArray(cached.list) && cached.list.length) FSMS = cached.list;
+restore();
+/* After the page is up, quietly check the roster so a new FSM shows without a page change. */
+if(!cached || !cached.at || (Date.now() - cached.at) > 12 * 3600000){
+  setTimeout(function(){
+    fetch(WEBHOOK, { method:"POST", headers:{"Content-Type":"text/plain"}, body: JSON.stringify({kind:"lcr_fsms"}) })
+      .then(function(r){ return r.json(); })
+      .then(function(r){
+        if(!r || !r.ok || !Array.isArray(r.fsms) || !r.fsms.length) return;
+        var list = r.fsms.filter(function(f){ return f && f.key && f.name && (f.market === "lv" || f.market === "nnv"); });
+        if(!list.length) return;
+        FSMS = list; lsSet(FSM_KEY, {at:Date.now(), list:list}); fillFsms();
+      }).catch(function(){});
+  }, 1500);
+}
+})();
+</script>
+</body>
+</html>
