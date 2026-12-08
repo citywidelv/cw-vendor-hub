@@ -409,7 +409,8 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),
 <section class="content-wrap"><div class="wrap">
 <div class="bcform" id="bcform">
 <form id="f" novalidate>
-<input type="text" name="company_fax" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<!-- Spam trap. Neutral name and readonly so browser autofill and password managers never fill it (Dec 8 2026: a company-style name was getting autofilled and real requests were silently dropped). -->
+<input type="text" name="cw_trap_x7" class="hp" tabindex="-1" autocomplete="off" readonly aria-hidden="true">
 
 <div class="fstep"><div class="fnum">1</div><div class="fbody">
 <h2>Where does this crew work?</h2>
@@ -648,7 +649,7 @@ form.addEventListener("submit", function(ev){
     if(needsCheck() && p.mobile.replace(/\D/g, "").length < 10) return fail("Person " + (i + 1) + " needs a mobile number.", $('[data-k=mobile]', ps[i]));
     if(needsReport() && !($('input[type=file]', ps[i]).files[0])) return fail("Person " + (i + 1) + " needs their background check report attached.", null);
   }
-  d.kind = "ob_bc_request"; d.company_fax = form.company_fax.value;
+  d.kind = "ob_bc_request"; d.company_fax = form.cw_trap_x7.value;
   var go = $("#go"); go.disabled = true; go.textContent = "Sending...";
   var reads = ps.map(function(pEl, i){ var f = needsReport() ? $('input[type=file]', pEl).files[0] : null; if(!f) return Promise.resolve(null); return new Promise(function(res, rej){ var fr = new FileReader(); fr.onload = function(){ res({ name: f.name, type: f.type || "application/pdf", data: String(fr.result).split(",")[1] || "" }); }; fr.onerror = function(){ rej(new Error("Could not read " + f.name)); }; fr.readAsDataURL(f); }); });
   Promise.all(reads).then(function(files){ files.forEach(function(f, i){ if(f) d.people[i].report = f; }); return fetch(EXEC, { method:"POST", headers:{ "Content-Type":"text/plain" }, body: JSON.stringify(d) }); }).then(function(r){ return r.json(); }).then(function(r){

@@ -274,7 +274,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),
 <h2>Get your profile link</h2>
 <p class="lead">Enter the email address we have on file for your company. We will email you a link that opens your profile. The link works for 24 hours.</p>
 <form id="gform" autocomplete="on">
-<div class="hp" aria-hidden="true"><label>Company fax<input type="text" name="company_fax" tabindex="-1" autocomplete="off"></label></div>
+<div class="hp" aria-hidden="true"><input type="text" name="cw_trap_x7" tabindex="-1" autocomplete="off" readonly aria-hidden="true"></div>
 <label class="f">Email on file<input type="email" name="email" id="gemail" required placeholder="you@yourcompany.com" autocomplete="email"></label>
 <button type="submit" class="btn btn-red" id="gbtn">Email me my link</button>
 <div class="err" id="gerr"></div>
@@ -375,7 +375,7 @@ gform.addEventListener('submit',function(ev){
   var email=$('#gemail').value.trim();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ showErr('gerr','Enter a valid email address.'); return; }
   var b=$('#gbtn'); b.disabled=true; b.textContent='Sending...';
-  post({kind:'vs_request', email:email, company_fax:gform.company_fax.value}).then(function(r){
+  post({kind:'vs_request', email:email, company_fax:gform.cw_trap_x7.value}).then(function(r){
     b.disabled=false; b.textContent='Email me my link';
     if(!r||!r.ok){ showErr('gerr',(r&&r.error)||'Could not send. Try again.'); return; }
     $('#gok').textContent=r.message||'Check your email.'; $('#gok').className='okmsg show';

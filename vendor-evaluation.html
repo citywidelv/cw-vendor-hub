@@ -238,7 +238,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),
 </div></section>
 
 <form id="ev" class="ev-wrap" novalidate autocomplete="on">
-<div class="hp" aria-hidden="true"><label>Company fax<input type="text" name="company_fax" tabindex="-1" autocomplete="off"></label></div>
+<div class="hp" aria-hidden="true"><input type="text" name="cw_trap_x7" tabindex="-1" autocomplete="off" readonly aria-hidden="true"></div>
 
 <!-- 1 region -->
 <div class="card" id="cRegion">
@@ -572,7 +572,7 @@ $$('.pills').forEach(function(p){ $$('button',p).forEach(function(b){ b.addEvent
 
 /* ---- draft ---- */
 var saveT;
-function fields(){ var o={}; $$('input[name],textarea[name]',form).forEach(function(i){ if(i.name==='svc'||i.name==='company_fax') return; o[i.name]=i.value; }); return o; }
+function fields(){ var o={}; $$('input[name],textarea[name]',form).forEach(function(i){ if(i.name==='svc'||i.name==='cw_trap_x7') return; o[i.name]=i.value; }); return o; }
 function save(){ clearTimeout(saveT); saveT=setTimeout(function(){ try{ localStorage.setItem(KEY, JSON.stringify({f:fields(), svc:picked().labels, region:state.region, yn:state.yn, t:Date.now()})); $('#saved').textContent='Draft saved on this device.'; }catch(e){} },400); }
 form.addEventListener('input',save);
 function restore(){
@@ -607,7 +607,7 @@ form.addEventListener('submit',function(ev){
   var vendor={}; Object.keys(f).forEach(function(k){ vendor[k]=f[k].trim(); });
   Object.keys(state.yn).forEach(function(k){ vendor[k]=state.yn[k]; });
   vendor.trade_raw=p.labels.join('; ');
-  var body={ kind:'vd_eval', company_fax: form.company_fax.value, region: state.region, service_types: p.slugs.join(','), region_note: $('#regionWarn').classList.contains('show') ? 'page warned: '+$('#regionWarn').textContent.slice(0,160) : '', vendor: vendor };
+  var body={ kind:'vd_eval', company_fax: form.cw_trap_x7.value, region: state.region, service_types: p.slugs.join(','), region_note: $('#regionWarn').classList.contains('show') ? 'page warned: '+$('#regionWarn').textContent.slice(0,160) : '', vendor: vendor };
   var go=$('#go'); go.disabled=true; go.textContent='Sending...';
   fetch(EXEC,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(r){
     if(!r||!r.ok) throw new Error(r&&r.error?r.error:'Something went wrong.');
