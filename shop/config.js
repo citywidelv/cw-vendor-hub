@@ -47,6 +47,19 @@ window.CW_CONFIG = {
           "or pair it with the Flip Holder and handle. Use both sides, then throw it away. Nothing to launder.",
   },
 
+  // STARTER_ORDERS: the Starter Chemical Order buttons at the top of Warehouse Quick Order
+  // (Robert, Dec 10 2026). One button per chemical program, in this order. Each id is a kit
+  // row on the catalog Sheet (category "Starter Chemical Orders"); the items, Brady/EnvirOx
+  // item nos. and prices live in that row's kit_items and price, copied from the Exhibit A.
+  // A missing or inactive row just drops its button. Set to [] to hide the box.
+  // STARTER_LIVE false = only the preview link shop/?starter=preview shows them.
+  STARTER_LIVE: false,
+  STARTER_ORDERS: [
+    { label: "EnvirOx", id: "P206" },
+    { label: "Betco", id: "P207" },
+    { label: "Betco without dispenser", id: "P208" },
+  ],
+
   // KIT_BAND: optional second home-view band, same shape as SPOTLIGHT (category, kicker,
   // title, sub, note). Off. The apartment community items live under New Building >
   // Apartments 5 Days / Apartments 7 Days, and the kits are built on kit-builder.html.

@@ -6,8 +6,9 @@
 <title>City Wide Vendor Shop</title>
 <!-- build 2026-09-21: Vendor of the Month award codes at checkout (server-checked, one-time, up to $150). -->
 <!-- build 2026-10-02: orders post straight to the Team Portal backend (kind shop_order), which writes the Orders tab row first and emails second. Formspree retired. Region picker added at checkout. -->
+<!-- build 2026-12-10: Starter Chemical Order picker at the top of Warehouse Quick Order. Three buttons (EnvirOx, Betco, Betco no dispenser) from CFG.STARTER_ORDERS in config.js; each shows that starter order (one kit row on the catalog Sheet, contents in kit_items with the supplier item no.) with Add to Cart. -->
 <!-- build 2026-11-21: Vendor Hub overhaul. First view is Warehouse Quick Order, the category list and the feature row; products draw once a category is picked or a search is typed. Shared hub menu (../hub-nav.js). Phone cards are rows. Checkout labels tied to fields. Product photos served from img/ when a copy exists (img/map.js). Cart, checkout, award code and the shop_order post are unchanged. Page before this build is commit 5c90f24. -->
-<script src="config.js?v=20261121b"></script>
+<script src="config.js?v=20261210a"></script>
 <script src="img/map.js?v=20261121"></script>
 <style>
 :root{
@@ -314,6 +315,18 @@ body{background:var(--cw-light-grey);}
 .quick .card .opts{flex-direction:row;flex-wrap:wrap;gap:8px 16px;margin-top:6px;}
 .quick .card .controls{grid-column:3;grid-row:1 / span 3;margin:0;align-items:center;}
 .quick .card .add-btn{flex:none;min-width:120px;}
+/* Starter Chemical Order picker (CFG.STARTER_ORDERS). Three buttons, one starter order shown at a time. */
+.starter{background:#fff;border:1.5px solid var(--cw-border);border-radius:var(--r-card);padding:16px;margin-bottom:16px;}
+.starter h3{font-size:var(--fs-lead);line-height:1.3;}
+.starter>p{font-size:var(--fs-ui);color:var(--cw-grey);margin-bottom:12px;}
+.starter .stbtns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px;}
+.starter .stbtns button{flex:1 1 180px;min-height:48px;padding:0 16px;border:1.5px solid var(--cw-border);border-radius:var(--r-ctl);background:#fff;font-size:var(--fs-ui);font-weight:700;color:var(--cw-black);}
+.starter .stbtns button[aria-pressed="true"]{background:var(--cw-black);border-color:var(--cw-black);color:#fff;}
+@media(hover:hover){.starter .stbtns button:hover{border-color:var(--cw-black);}}
+.starter .card{border:0;box-shadow:none;padding:12px 0 0;margin-top:8px;border-top:1px solid var(--cw-border);border-radius:0;}
+.starter .card .imgwrap{display:none;}
+.starter .card .desc{display:block;-webkit-line-clamp:unset;}
+.starter .card .more-link{display:none;}
 /* Shop by Category */
 .catdir{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-bottom:16px;align-items:start;}
 .catdir details{background:#fff;border:1.5px solid var(--cw-border);border-radius:var(--r-card);padding:4px 8px 8px;}
@@ -428,6 +441,12 @@ a.chip{text-decoration:none;font-weight:700;border-color:var(--cw-black);}
     </div>
     <div class="section-title">Warehouse Quick Order</div>
     <div class="section-sub">Stocked at the City Wide office. Fastest turnaround.</div>
+    <div class="starter" id="starter" style="display:none">
+      <h3>Starter Chemical Order</h3>
+      <p>Pick the chemical program your building uses. The order and prices match your Exhibit A.</p>
+      <div class="stbtns" id="starterBtns" role="group" aria-label="Chemical program"></div>
+      <div id="starterCard"></div>
+    </div>
     <div class="featured quick" id="featured"></div>
   </div>
 
@@ -563,7 +582,7 @@ async function load(){
       kit_items:idx("kit_items")>=0?(r[idx("kit_items")]||"").split("|").map(s=>s.trim()).filter(Boolean):[],
       featured:r[idx("featured")]==="1", active:r[idx("active")]!=="0",
     };
-  }).filter(p=>p.active);
+  }).filter(p=>p.active && (starterLive() || !p.categories.includes("Starter Chemical Orders")));
   cart = JSON.parse(localStorage.getItem("cw_cart")||"[]")
           .filter(c=>PRODUCTS.some(p=>p.id===c.id));
   // Deep link: shop/?cat=Uniforms opens the shop on that category (linked from the Exhibit A).
@@ -581,7 +600,7 @@ async function load(){
 function catList(){
   const cats = new Set();
   PRODUCTS.forEach(p=>p.categories.forEach(c=>cats.add(c)));
-  const order = ["Desert Dust Sheets","EnvirOx","Uniforms","New Building Items","Apartments 5 Days","Apartments 7 Days","Chemicals","Cleaning Tools","Mopping",
+  const order = ["Starter Chemical Orders","Desert Dust Sheets","EnvirOx","Uniforms","New Building Items","Apartments 5 Days","Apartments 7 Days","Chemicals","Cleaning Tools","Mopping",
     "Sweeping & Dust Mopping","Window Cleaning","High Dusting","TruShot","FastDraw","3M Flow Control","Vacuums","Floor Machines",
     "Floor Cleaners","Carts & Dollies","Equipment","PPE","Storage","Kitchens (Sands)","Octapharma"];
   return [...cats].sort((a,b)=>{
@@ -591,7 +610,7 @@ function catList(){
 }
 const KIT_GROUP="New Building", KIT_URL="../kit-builder.html";
 const GROUPS = [
-  {key:"Supplies",   cats:["Desert Dust Sheets","Chemicals","EnvirOx","TruShot","FastDraw","3M Flow Control","Cleaning Tools","Mopping",
+  {key:"Supplies",   cats:["Starter Chemical Orders","Desert Dust Sheets","Chemicals","EnvirOx","TruShot","FastDraw","3M Flow Control","Cleaning Tools","Mopping",
                            "Sweeping & Dust Mopping","Window Cleaning","High Dusting",
                            "Floor Cleaners","Restroom","PPE","Storage"]},
   {key:"Equipment",  cats:["Vacuums","Floor Machines","Carts & Dollies","Equipment"]},
@@ -710,7 +729,7 @@ function cardHTML(p){
   const saving=(p.list_price&&p.list_price>displayPrice(p))?p.list_price-displayPrice(p):0;
   const priceHTML=saving>0
     ? `<span class="was">${fmt(p.list_price)}</span>${fmt(displayPrice(p))}<small>kit price, ${p.kit_items.length} items</small>`
-    : `${fmt(displayPrice(p))}${p.size_prices&&Object.keys(p.size_prices).length?' <small>larger sizes cost more</small>':''}`;
+    : `${fmt(displayPrice(p))}${p.size_prices&&Object.keys(p.size_prices).length?' <small>larger sizes cost more</small>':''}${isKit?` <small>${p.kit_items.length} items</small>`:''}`;
   return `<div class="card" data-id="${p.id}">
     <div class="imgwrap"><img loading="lazy" decoding="async" src="${esc(imgSrc(p))}" alt="" onerror="imgFail(this,'${p.id}')"></div>
     <h3>${esc(p.name)}</h3>
@@ -720,8 +739,8 @@ function cardHTML(p){
     <div class="sku">SKU ${esc(p.sku)}</div>
     <div class="desc" id="desc-${p.id}">${esc(p.description)}</div>
     ${needsMore?`<button class="more-link" onclick="toggleDesc('${p.id}',this)">More</button>`:""}
-    ${isKit?kitListHTML(p):""}
-    ${isKit?kitUniformHTML():""}
+    ${isKit?kitListHTML(p,isStarter(p)):""}
+    ${isKit&&!isStarter(p)?kitUniformHTML():""}
     ${logo}
     ${sizes||colors?`<div class="opts">${sizes}${colors}</div>`:""}
     <div class="controls">
@@ -758,15 +777,16 @@ document.addEventListener("click",function(e){
 });
 // Kit contents. Each entry is "qty x name (supplier item)". The supplier item moves to a
 // second line so the list scans.
-function kitListHTML(p){
+function isStarter(p){ return p.categories.includes("Starter Chemical Orders"); }
+function kitListHTML(p,open){
   const rows=p.kit_items.map(line=>{
     const m=line.match(/^(\d+)\s*x\s*(.*)$/i);
     const qty=m?m[1]:"1", rest=m?m[2]:line;
-    const sm=rest.match(/^(.*?)\s*\((Staples[^)]*)\)\s*$/i);
+    const sm=rest.match(/^(.*?)\s*\(((?:Staples|Brady|EnvirOx)[^)]*)\)\s*$/i);
     const name=sm?sm[1]:rest, sup=sm?sm[2]:"";
     return `<li><b>${esc(qty)} x</b><span>${esc(name)}${sup?`<small>${esc(sup)}</small>`:""}</span></li>`;
   }).join("");
-  return `<details class="kitlist"><summary>What is in this kit (${p.kit_items.length} items)</summary><ul>${rows}</ul></details>`;
+  return `<details class="kitlist"${open?" open":""}><summary>What is in this ${open?"order":"kit"} (${p.kit_items.length} items)</summary><ul>${rows}</ul></details>`;
 }
 // Apartment community porters are customer facing. The client requires the black City Wide
 // polo so residents can tell who is approved on the property. Links come from config.js.
@@ -778,6 +798,29 @@ function kitUniformHTML(){
   return `<div class="kituni"><b>${esc(u.title||"Required on site")}</b>${esc(u.text)}${links?`<div style="margin-top:4px">Order the polo: ${links}</div>`:""}</div>`;
 }
 
+// Starter Chemical Order picker. CFG.STARTER_ORDERS lists the buttons in order, each
+// {label, id} where id is the kit row on the catalog Sheet. A button whose row is missing
+// or inactive is left out; with no rows the whole box hides.
+// Until CFG.STARTER_LIVE is true, the starter orders show only on a preview link
+// (shop/?starter=preview) so Robert can check them before vendors see them.
+function starterLive(){
+  if(CFG.STARTER_LIVE) return true;
+  try{ return new URLSearchParams(location.search).get("starter")==="preview"; }catch(e){ return false; }
+}
+let starterPick=null;
+function renderStarter(){
+  const box=document.getElementById("starter");
+  const opts=(CFG.STARTER_ORDERS||[]).map(o=>({label:o.label,p:PRODUCTS.find(x=>x.id===o.id)})).filter(o=>o.p);
+  box.style.display=opts.length?"":"none";
+  if(!opts.length) return;
+  if(starterPick && !opts.some(o=>o.p.id===starterPick)) starterPick=null;
+  document.getElementById("starterBtns").innerHTML=opts.map(o=>
+    `<button type="button" aria-pressed="${o.p.id===starterPick}" onclick="pickStarter('${o.p.id}')">${esc(o.label)}</button>`).join("");
+  const sel=opts.find(o=>o.p.id===starterPick);
+  document.getElementById("starterCard").innerHTML=sel?cardHTML(sel.p):"";
+}
+function pickStarter(id){ starterPick=(starterPick===id?null:id); renderStarter(); }
+
 function render(){
   const list=filtered();
   const q=(document.getElementById("search").value||"").trim();
@@ -785,6 +828,7 @@ function render(){
   document.getElementById("featuredWrap").style.display=showFeat?"":"none";
   if(showFeat){
     document.getElementById("featured").innerHTML=PRODUCTS.filter(p=>p.featured).map(cardHTML).join("");
+    renderStarter();
   }
   // Spotlight bands: product lines called out on the home view. Config-driven, so a new
   // band is a config.js edit plus a category on the Sheet rows, no page change.
