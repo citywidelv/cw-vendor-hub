@@ -618,6 +618,14 @@ form.addEventListener('submit',function(ev){
     $('#doneMsg').textContent='Thanks, '+first+'. We received the evaluation for '+vendor.dba_name+' with City Wide '+(state.region==='Both'?'in both markets':'of '+state.region)+' for: '+p.slugs.map(function(s){return NAMES[s]||s}).join(', ')+'.';
     var rg=state.region==='Northern Nevada'?'nnv':state.region==='Las Vegas'?'lv':state.region==='Both'?'both':'';
     var dest='new-vendors.html?'+(rg?'region='+rg+'&':'')+'done=1';
+    /* Floor care or Northern Nevada handyman: one short, optional stop at the rate form first (Dec 15 2026).
+       The rate form matches them to this new vendor record by email. Nothing personal goes in the URL;
+       the contact details ride in the rate form's own draft on this device. */
+    var hasFloor=p.slugs.indexOf('floor-care')>=0, hasHandy=p.slugs.indexOf('handyman')>=0&&(rg==='nnv'||rg==='both');
+    if(hasFloor||hasHandy){
+      try{ if(!localStorage.getItem('cwRatesDraft_v1')){ localStorage.setItem('cwRatesDraft_v1', JSON.stringify({ region:(rg==='lv'||rg==='nnv')?rg:'', trades:[].concat(hasFloor?['floor']:[], hasHandy&&rg==='nnv'?['handy']:[]), groups:[], raw:{ company:vendor.dba_name||'', name:vendor.contact_name||'', email:vendor.email||'', phone:vendor.phone||'' } })); } }catch(e){}
+      dest='rates.html?from=eval&next='+encodeURIComponent(dest);
+    }
     $('#doneNext').href=dest;
     try{ if(window.CWJourney){ CWJourney.set(1,true); if(rg) CWJourney.setRegion(rg); CWJourney.flash({first:first}); } }catch(e){}
     d.scrollIntoView({block:'start'});
