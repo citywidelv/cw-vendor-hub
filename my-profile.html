@@ -305,6 +305,12 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),
 <div id="sv_body"><div class="skel" style="width:90%"></div></div>
 </div>
 
+<div class="card" id="c_rates">
+<h2>Your rates</h2>
+<p class="lead">Tell us what you charge for floor care, carpet cleaning or handyman work. We use it to send you the right jobs.</p>
+<a class="btn btn-ghost" id="ratesLink" href="rates.html">Fill in your rates</a>
+</div>
+
 <div class="card" id="c_people">
 <div class="step">People</div>
 <h2>Owners, managers and supervisors</h2>
@@ -383,6 +389,7 @@ gform.addEventListener('submit',function(ev){
 });
 
 if(!token) return;                 // nothing else runs without a link
+(function(){ var rl=document.getElementById('ratesLink'); if(rl) rl.href='rates.html?t='+encodeURIComponent(token); })();
 $('#gate').classList.add('hidden'); $('#app').classList.remove('hidden');
 
 // ---------------------------------------------------------------- state
