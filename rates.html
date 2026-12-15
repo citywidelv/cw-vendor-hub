@@ -51,6 +51,8 @@ p{text-wrap:pretty}
 .intro p{color:var(--grey);margin-top:var(--s2);max-width:62ch}
 .preview{display:flex;gap:var(--s3);align-items:flex-start;max-width:880px;margin:var(--s4) auto 0;padding:var(--s3) var(--s4);background:var(--paper);border:1px dashed var(--line-2);border-radius:var(--r);font-size:13px}
 .preview b{white-space:nowrap}
+.evalnote{display:flex;gap:var(--s4);align-items:center;justify-content:space-between;flex-wrap:wrap;max-width:880px;width:calc(100% - 2*var(--s4));box-sizing:border-box;margin:var(--s4) auto 0;padding:var(--s3) var(--s4);background:var(--paper);border:1px solid var(--line-2);border-radius:var(--r);font-size:15px}
+.evalnote a{white-space:nowrap;font-weight:700}
 
 main{max-width:880px;margin:0 auto;padding:var(--s5) 20px var(--s7)}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:var(--s5);margin-bottom:var(--s5)}
@@ -161,6 +163,8 @@ details.src p{margin-top:var(--s2);max-width:70ch}
 @media(hover:hover){#send:hover{background:var(--red-dark)}}
 #send:active{transform:translateY(1px)}
 #send[disabled]{opacity:.6;cursor:wait}
+.gonext{display:inline-flex;align-items:center;font-size:17px;font-weight:700;background:var(--red);color:#fff;text-decoration:none;border-radius:var(--r);padding:16px 36px;min-height:56px}
+@media(hover:hover){.gonext:hover{background:var(--red-dark)}}
 .intro .easy{display:flex;gap:10px;align-items:flex-start;margin-top:var(--s4);padding:var(--s3) var(--s4);background:var(--ink);color:#fff;border-radius:var(--r);max-width:62ch;font-size:15px}
 .intro .easy b{color:#fff}
 .intro .easy svg{flex:none;margin-top:1px;color:#fff}
@@ -204,6 +208,7 @@ details.src p{margin-top:var(--s2);max-width:70ch}
 <p>Tell us what you charge. We use your answers to match you with the right jobs.</p>
 <p class="easy"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>You do not have to fill in every box.</b> Fill in as many or as few as you want. Even one price helps.</span></p>
 </div></section>
+<div class="evalnote" id="evalNote" hidden><span><b>Last part of your evaluation.</b> This part is optional. Tell us your floor care, carpet or handyman prices so we send you the right jobs.</span><a id="evalSkip" href="new-vendors.html?done=1">Skip for now</a></div>
 <div class="preview" id="previewNote" hidden><b>Preview only.</b><span>This page is not saving yet. Pressing Send shows what the vendor will see, and nothing is stored.</span></div>
 
 <main>
@@ -346,7 +351,8 @@ details.src p{margin-top:var(--s2);max-width:70ch}
 <h2>Thank you. We have your rates.</h2>
 <p id="doneMsg">Your City Wide team will use them to send you the right jobs.</p>
 <p>Prices change? Open this page again and send new ones. The newest prices are the ones we use.</p>
-<p style="margin-top:var(--s4)"><a href="opportunities.html">See open jobs</a></p>
+<p style="margin-top:var(--s4)" id="doneJobs"><a href="opportunities.html">See open jobs</a></p>
+<p style="margin-top:var(--s4)" id="doneEval" hidden><a class="gonext" id="doneEvalLink" href="new-vendors.html">Go to Step 2</a></p>
 </section>
 </main>
 
@@ -367,6 +373,10 @@ var DRAFT_KEY = "cwRatesDraft_v1";
 var qs = new URLSearchParams(location.search);
 var token = (qs.get("t") || "").replace(/[^a-z0-9]/gi, "");
 var preview = !BACKEND_READY || qs.get("preview") === "1";
+/* Coming from the Vendor Evaluation (?from=eval&next=new-vendors.html?...): show it as the last, optional part
+   of the evaluation and send them on to Step 2. next must be a new-vendors.html link on this site. */
+var fromEval = qs.get("from") === "eval";
+var evalNext = (function(n){ n = String(n || ""); return /^new-vendors\.html(\?[a-z0-9=&]*)?$/i.test(n) ? n : "new-vendors.html?done=1"; })(qs.get("next"));
 var EQUIP = ["Truck mount","Portable extractor","Encapsulation (CRB) machine","Auto scrubber","Propane burnisher","Electric burnisher","Floor buffer (175 rpm)","Stone honing machine","Wet vacuums and fans"];
 
 function $(id){ return document.getElementById(id); }
@@ -594,6 +604,11 @@ paintRanges();
 loadDraft();
 showGroups();
 $("previewNote").hidden = !preview;
+if(fromEval){
+  $("evalNote").hidden = false; $("evalSkip").href = evalNext; $("doneEvalLink").href = evalNext;
+  $("doneEval").hidden = false; $("doneJobs").hidden = true;
+  $("doneMsg").textContent = "Your evaluation and your rates are both in. Next is Step 2.";
+}
 var qr = qs.get("region"), qt = qs.get("trade");
 if(qr === "lv" || qr === "nnv") setRegion(qr);
 if(qt === "floor" || qt === "handy"){ var tb = document.querySelector('#trade [data-v="' + qt + '"]'); if(tb && !tb.disabled){ tb.setAttribute("aria-pressed", "true"); S.trades[qt] = 1; showTrades(); } }
