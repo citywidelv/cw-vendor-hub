@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Your Rates | City Wide Vendor Hub</title>
+<!-- build 2026-12-15. Vendor rate form. Not in the menu on purpose: vendors reach it from a link in
+     an email, or from the "Your rates" card on My Vendor Profile (?t=token).
+     Two parts: floor care and carpet (price per square foot, low / medium / high, both markets) and
+     handyman (price per hour, Northern Nevada only). Ranges and service names: rates-config.js.
+     Backend: VendorRates.gs (kinds vrate_get, vrate_submit). Saves to the CW Vendor Rates book and
+     shows on the Admin Hub Vendor Profile.
+     BACKEND_READY must stay false until the vrate_ prefix is in the live doPost. An unknown kind
+     falls through to handlePosting and would make a junk Opportunity Wall posting.
+     Deep links: ?region=lv|nnv  ?trade=floor|handy  ?t=<profile token>  ?preview=1 -->
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<style>
+:root{
+  --red:#D22730;--red-dark:#B01F27;--ink:#2D2A26;--grey:#636466;--line:#E5E5E5;--line-2:#BDBBB8;
+  --paper:#FFFFFF;--wash:#F5F5F5;--tint:#FBF3F3;
+  --r:10px;--shadow:0 1px 2px rgba(45,42,38,.06),0 6px 18px rgba(45,42,38,.06);
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:16px}
+body{font-family:Verdana,'Liberation Sans','DejaVu Sans',Geneva,Tahoma,sans-serif;color:var(--ink);background:var(--wash);
+  font-size:15px;line-height:1.6;caret-color:var(--red)}
+::selection{background:var(--ink);color:#fff}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+a{color:var(--ink);font-weight:700;text-underline-offset:3px}
+h1,h2,h3{text-wrap:balance;line-height:1.25}
+p{text-wrap:pretty}
+[hidden]{display:none!important}
+
+/* header, same shape as the newer Vendor Hub pages */
+.head{background:var(--paper);box-shadow:0 1px 8px rgba(45,42,38,.08)}
+.head .bar{max-width:880px;margin:0 auto;padding:0 20px;height:60px;display:flex;align-items:center;gap:var(--s4)}
+.head img{height:36px;width:auto;flex:none}
+.head .t{font-size:12px;font-weight:700;color:var(--grey);border-left:2px solid var(--line);padding-left:var(--s4);white-space:nowrap}
+.head a.back{margin-left:auto;font-size:12px;font-weight:700;color:var(--grey);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px;background:var(--wash);white-space:nowrap}
+.hubnav-toggle,[data-hubnav-toggle]{min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 16px;border:1px solid var(--line-2);border-radius:6px;background:#fff;color:var(--ink);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;flex:none}
+@media(max-width:700px){.head img{height:28px}.head .t,.head a.back{display:none}.head [data-hubnav-toggle]{margin-left:auto}}
+
+.intro{background:var(--paper);border-bottom:1px solid var(--line)}
+.intro .in{max-width:880px;margin:0 auto;padding:28px 20px 24px}
+.intro h1{font-size:28px}
+.intro p{color:var(--grey);margin-top:var(--s2);max-width:62ch}
+.preview{display:flex;gap:var(--s3);align-items:flex-start;max-width:880px;margin:var(--s4) auto 0;padding:var(--s3) var(--s4);background:var(--paper);border:1px dashed var(--line-2);border-radius:var(--r);font-size:13px}
+.preview b{white-space:nowrap}
+
+main{max-width:880px;margin:0 auto;padding:var(--s5) 20px var(--s7)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:var(--s5);margin-bottom:var(--s5)}
+.card>h2{font-size:19px;margin-bottom:var(--s1)}
+.card>.lead{color:var(--grey);font-size:14px;margin-bottom:var(--s4);max-width:62ch}
+.step{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:700;margin-right:var(--s2);vertical-align:2px}
+
+label.f{display:block;font-size:13px;font-weight:700;margin:var(--s4) 0 var(--s1)}
+label.f .opt{font-weight:400;color:var(--grey)}
+input[type=text],input[type=email],input[type=tel],input[type=number],textarea{width:100%;font-family:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:6px;padding:10px 12px;min-height:44px;outline:none;transition:border-color .15s}
+input:focus,textarea:focus{border-color:var(--ink)}
+input::placeholder,textarea::placeholder{color:#8A8987}
+textarea{min-height:88px;resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 var(--s4)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 var(--s4)}
+@media(max-width:620px){.grid2,.grid3{grid-template-columns:1fr}.card{padding:var(--s4)}.deal{padding:var(--s4)}}
+.hint{font-size:13px;color:var(--grey);margin-top:var(--s1)}
+.hp{position:absolute;left:-9999px;top:-9999px;height:0;width:0;opacity:0}
+
+/* big pick buttons */
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3);margin-top:var(--s2)}
+@media(max-width:560px){.pick{grid-template-columns:1fr}}
+.pick button{font-family:inherit;text-align:left;background:#fff;border:2px solid var(--line);border-radius:var(--r);padding:var(--s4);cursor:pointer;color:var(--ink);min-height:72px;display:flex;align-items:center;gap:var(--s3);transition:border-color .15s,background-color .15s}
+.pick button .dot{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line-2);display:flex;align-items:center;justify-content:center}
+.pick button[aria-pressed=true]{border-color:var(--ink);background:var(--wash)}
+.pick button[aria-pressed=true] .dot{border-color:var(--red);background:var(--red)}
+.pick button[aria-pressed=true] .dot::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff}
+.pick.multi button .dot{border-radius:5px}
+.pick.multi button[aria-pressed=true] .dot::after{width:11px;height:6px;border-radius:0;background:none;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:translateY(-2px) rotate(-45deg)}
+.pick .pt{font-size:16px;font-weight:700;display:block;line-height:1.3}
+.pick .ps{font-size:13px;color:var(--grey);display:block;margin-top:2px}
+.pick button:disabled{opacity:.5;cursor:not-allowed}
+@media(hover:hover){.pick button:not(:disabled):hover{border-color:var(--line-2)}}
+
+/* the deal, said plainly */
+.deal{background:var(--tint);border:1px solid #F0D6D7;border-radius:var(--r);padding:var(--s4) var(--s5);margin-bottom:var(--s5)}
+.deal h3{font-size:16px;margin-bottom:var(--s2)}
+.deal ul{list-style:none;display:grid;gap:var(--s2)}
+.deal li{display:flex;gap:var(--s3);align-items:flex-start;font-size:14px}
+.deal li svg{flex:none;margin-top:3px;color:var(--red)}
+
+/* low / medium / high key */
+.key{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2);margin:0 0 var(--s4)}
+.key div{border:1px solid var(--line);border-radius:8px;padding:var(--s2) var(--s3);background:#fff}
+.key b{display:block;font-size:14px}
+.key span{display:block;font-size:12.5px;color:var(--grey);line-height:1.45}
+@media(max-width:560px){.key{grid-template-columns:1fr}}
+
+.group{margin-top:var(--s5)}
+.group>h3{font-size:16px;padding-bottom:var(--s2);border-bottom:2px solid var(--ink);display:flex;align-items:baseline;gap:var(--s3)}
+.group>h3 .cnt{margin-left:auto;font-size:12.5px;font-weight:400;color:var(--grey)}
+.cols{display:grid;grid-template-columns:1fr repeat(3,104px);gap:var(--s2);padding:var(--s2) 0 0;font-size:12.5px;font-weight:700;color:var(--grey)}
+.cols span:not(:first-child){text-align:center}
+.svc{display:grid;grid-template-columns:1fr repeat(3,104px);gap:var(--s2) var(--s2);align-items:center;padding:var(--s3) 0;border-bottom:1px solid var(--line)}
+.svc .nm{font-size:15px;font-weight:700;line-height:1.35}
+.svc .say{font-size:13px;color:var(--grey);margin-top:2px;line-height:1.45}
+.svc .pay{display:inline-block;margin-top:6px;font-size:12.5px;font-weight:400;background:var(--wash);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-variant-numeric:tabular-nums}
+.svc .pay.none{font-weight:400;color:var(--grey)}
+.svc{margin:0 -12px;padding-left:12px!important;padding-right:12px!important}
+.svc.has{background:var(--wash)}
+.money{position:relative}
+.money input{text-align:right;padding-left:22px;padding-right:10px;font-variant-numeric:tabular-nums}
+.money::before{content:"$";position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--grey);font-size:15px;pointer-events:none}
+.money .ml{display:none}
+.svc .warn{grid-column:1/-1;font-size:13px;font-weight:700;color:var(--red-dark)}
+@media(max-width:620px){
+  .cols{display:none}
+  .svc{grid-template-columns:repeat(3,1fr);padding:var(--s4) 0}
+  .svc .lbl{grid-column:1/-1}
+  .money .ml{display:block;font-size:12px;font-weight:700;color:var(--grey);text-align:center;margin-bottom:2px}
+  .money::before{top:auto;bottom:12px;transform:none}
+}
+
+.extras{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3) var(--s4);margin-top:var(--s2)}
+@media(max-width:620px){.extras{grid-template-columns:1fr}}
+.ex{border:1px solid var(--line);border-radius:8px;padding:var(--s3) var(--s4)}
+.ex .q{font-size:14px;font-weight:700;line-height:1.4}
+.ex .qs{font-size:13px;color:var(--grey);margin:2px 0 var(--s2)}
+.inl{display:flex;align-items:center;gap:var(--s2);font-size:14px}
+.inl .money,.inl .pct{width:120px;flex:none}
+.pct{position:relative}
+.pct input{text-align:right;padding-right:28px;font-variant-numeric:tabular-nums}
+.pct::after{content:"%";position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--grey)}
+
+.chips{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s2)}
+.chips button{font-family:inherit;font-size:14px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:border-color .15s,background-color .15s}
+.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chips button[aria-pressed=true]::before{content:"";width:9px;height:5px;border:solid #fff;border-width:0 0 2px 2px;transform:translateY(-2px) rotate(-45deg)}
+@media(hover:hover){.chips button:hover{border-color:var(--line-2)}}
+
+.yn{display:flex;gap:var(--s2);flex-wrap:wrap}
+.yn button{font-family:inherit;font-size:14px;font-weight:700;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:6px;padding:8px 16px;min-height:44px;cursor:pointer}
+.yn button[aria-pressed=true]{border-color:var(--ink);background:var(--wash);box-shadow:inset 0 0 0 1px var(--ink)}
+
+.agree{display:flex;gap:var(--s3);align-items:flex-start;margin-top:var(--s4);padding:var(--s4);border:1.5px solid var(--line);border-radius:var(--r);cursor:pointer;font-size:14px}
+.agree input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--red)}
+.agree.bad{border-color:var(--red)}
+
+details.src{margin-top:var(--s4);font-size:13px;color:var(--grey)}
+details.src summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+details.src summary::-webkit-details-marker{display:none}
+details.src summary::before{content:"";width:7px;height:7px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .2s var(--ease)}
+details.src[open] summary::before{transform:rotate(45deg)}
+details.src p{margin-top:var(--s2);max-width:70ch}
+
+.send{display:flex;align-items:center;gap:var(--s4);flex-wrap:wrap}
+#send{font-family:inherit;font-size:17px;font-weight:700;background:var(--red);color:#fff;border:none;border-radius:var(--r);padding:16px 36px;min-height:56px;cursor:pointer;transition:background-color .15s,transform .2s var(--ease)}
+@media(hover:hover){#send:hover{background:var(--red-dark)}}
+#send:active{transform:translateY(1px)}
+#send[disabled]{opacity:.6;cursor:wait}
+.intro .easy{display:flex;gap:10px;align-items:flex-start;margin-top:var(--s4);padding:var(--s3) var(--s4);background:var(--ink);color:#fff;border-radius:var(--r);max-width:62ch;font-size:15px}
+.intro .easy b{color:#fff}
+.intro .easy svg{flex:none;margin-top:1px;color:#fff}
+.skip{display:flex;flex-direction:column;gap:2px;border:2px solid var(--ink);border-radius:var(--r);padding:var(--s3) var(--s4);margin-bottom:var(--s5);font-size:14px}
+.skip b{font-size:16px}
+#err{font-size:14px;font-weight:700;color:var(--red-dark)}
+.ferr{font-size:14px;font-weight:700;color:var(--red-dark);margin-top:var(--s2)}
+.saved{font-size:13px;color:var(--grey)}
+
+#done{text-align:center;padding:var(--s7) var(--s5)}
+#done .chk{width:60px;height:60px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto var(--s4)}
+#done h2{font-size:22px;margin-bottom:var(--s2)}
+#done p{color:var(--grey);max-width:52ch;margin:0 auto var(--s2)}
+.fadein{animation:fi .5s var(--ease) both}
+@keyframes fi{from{opacity:.001;transform:translateY(6px);filter:blur(2px)}to{opacity:1;transform:none;filter:none}}
+@media(prefers-reduced-motion:reduce){.fadein{animation:none}}
+
+.foot{border-top:1px solid var(--line);background:var(--paper)}
+.foot .fin{max-width:880px;margin:0 auto;padding:20px;display:flex;align-items:center;gap:var(--s3);font-size:12.5px;color:var(--grey);flex-wrap:wrap}
+.foot b{color:var(--ink)}
+.foot .gc{margin-left:auto;font-weight:700;font-style:italic;color:var(--ink)}
+</style>
+<link rel="stylesheet" href="https://citywidelv.github.io/cw-base.css">
+</head>
+<body>
+
+<header class="head">
+<div class="bar">
+<img src="https://emailer.emfluence.com/clients/citywide/uploadedfiles/signature_logo.png" alt="City Wide Facility Solutions">
+<span class="t">Vendor Rates</span>
+<a class="back" href="index.html">Vendor Hub</a>
+<button type="button" data-hubnav-toggle><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
+</div>
+</header>
+<nav id="hubnav" data-base="" aria-label="Vendor Hub menu"></nav>
+<script src="nav.js"></script>
+<script src="hub-nav.js?v=20261122"></script>
+
+<section class="intro"><div class="in">
+<h1>Your rates</h1>
+<p>Tell us what you charge. We use your answers to match you with the right jobs.</p>
+<p class="easy"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>You do not have to fill in every box.</b> Fill in as many or as few as you want. Even one price helps.</span></p>
+</div></section>
+<div class="preview" id="previewNote" hidden><b>Preview only.</b><span>This page is not saving yet. Pressing Send shows what the vendor will see, and nothing is stored.</span></div>
+
+<main>
+<form id="f" novalidate autocomplete="on">
+<input class="hp" type="text" name="company_fax" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+<!-- 1. who -->
+<section class="card" id="c_who">
+<h2><span class="step">1</span>About you</h2>
+<p class="lead" id="whoLead">So we know whose rates these are.</p>
+<div id="whoKnown" hidden><p style="font-size:15px">Saving for <b id="knownName"></b>. <span class="hint" style="display:inline">Not you? Close this page and ask your City Wide contact for a new link.</span></p></div>
+<div id="whoFields">
+<div class="grid2">
+<div><label class="f" for="company">Company name</label><input type="text" id="company" autocomplete="organization" required></div>
+<div><label class="f" for="name">Your name</label><input type="text" id="name" autocomplete="name" required></div>
+<div><label class="f" for="email">Email</label><input type="email" id="email" autocomplete="email" inputmode="email" required><p class="hint">Use the email City Wide already has for you.</p></div>
+<div><label class="f" for="phone">Phone <span class="opt">(optional)</span></label><input type="tel" id="phone" autocomplete="tel" inputmode="tel"></div>
+</div>
+</div>
+<label class="f" id="regLbl">Where do you work?</label>
+<div class="pick" role="group" aria-labelledby="regLbl" id="region">
+<button type="button" data-v="lv" aria-pressed="false"><span class="dot"></span><span><span class="pt">Las Vegas</span><span class="ps">Las Vegas, Henderson, North Las Vegas</span></span></button>
+<button type="button" data-v="nnv" aria-pressed="false"><span class="dot"></span><span><span class="pt">Northern Nevada</span><span class="ps">Reno, Sparks, Carson City</span></span></button>
+</div>
+</section>
+
+<!-- 2. what -->
+<section class="card" id="c_what" hidden>
+<h2><span class="step">2</span>What work do you do?</h2>
+<p class="lead">Pick one or both.</p>
+<div class="pick multi" role="group" aria-label="Type of work" id="trade">
+<button type="button" data-v="floor" aria-pressed="false"><span class="dot"></span><span><span class="pt">Floor care and carpet</span><span class="ps">Carpet cleaning, strip and wax, tile, grout, stone</span></span></button>
+<button type="button" data-v="handy" aria-pressed="false"><span class="dot"></span><span><span class="pt">Handyman</span><span class="ps" id="handySub">Repairs, painting, installs. Northern Nevada only</span></span></button>
+</div>
+</section>
+
+<!-- 3a. floor care -->
+<section class="card" id="c_floor" hidden>
+<h2><span class="step" data-n="floor">3</span>Floor care and carpet prices</h2>
+<p class="lead">Price per square foot.</p>
+<div class="skip"><b>Skip anything you do not do.</b><span>Fill in as many or as few boxes as you want. Only one price for a service? Put it in Medium and leave Low and High empty.</span></div>
+
+<div class="deal">
+<h3>How pricing works with City Wide</h3>
+<ul>
+<li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>We find the customer, sell the job and handle the billing. You do the work and get paid.</span></li>
+<li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Because we bring you the work, your price to City Wide must be lower than the price you give your own customers.</span></li>
+<li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Next to each service you see what we usually pay in <b class="regname">your area</b>. Vendors near the low end get the most work.</span></li>
+</ul>
+</div>
+
+<div class="key" aria-label="What low, medium and high mean">
+<div><b>Low</b><span>Your best price. Big, easy jobs and customers on a tight budget.</span></div>
+<div><b>Medium</b><span>Your normal price for most City Wide jobs.</span></div>
+<div><b>High</b><span>Small or hard jobs. Your top price for us.</span></div>
+</div>
+
+<label class="f" id="gpLbl">Which of these do you do?</label>
+<div class="chips" id="gpick" role="group" aria-labelledby="gpLbl"></div>
+<p class="hint" id="gpHint">Pick one or more to see the prices to fill in.</p>
+<div id="groups"></div>
+
+<div class="group">
+<h3>Furniture, size and timing</h3>
+<p class="hint" style="margin-top:var(--s2)">These change the price on any service above. Skip what does not apply.</p>
+<div class="extras">
+<div class="ex"><div class="q">Lots of furniture to move</div><div class="qs">Desks, file cabinets, chairs. Add how much per square foot?</div><div class="inl"><span>Add</span><div class="money"><input type="number" inputmode="decimal" step="0.01" min="0" id="x_furn_heavy" aria-label="Add per square foot for lots of furniture"></div><span>per sq ft</span></div></div>
+<div class="ex"><div class="q">Empty or open room</div><div class="qs">No furniture to move. Take off how much per square foot?</div><div class="inl"><span>Less</span><div class="money"><input type="number" inputmode="decimal" step="0.01" min="0" id="x_furn_none" aria-label="Take off per square foot for an empty room"></div><span>per sq ft</span></div></div>
+<div class="ex"><div class="q">Big job, 10,000 sq ft or more</div><div class="qs">How much less for a big open space?</div><div class="inl"><span>Less</span><div class="pct"><input type="number" inputmode="decimal" step="1" min="0" max="60" id="x_big10" aria-label="Percent off for 10,000 square feet or more"></div></div></div>
+<div class="ex"><div class="q">Very big job, 25,000 sq ft or more</div><div class="qs">Warehouses, schools, big stores.</div><div class="inl"><span>Less</span><div class="pct"><input type="number" inputmode="decimal" step="1" min="0" max="60" id="x_big25" aria-label="Percent off for 25,000 square feet or more"></div></div></div>
+<div class="ex"><div class="q">Smallest job you will take</div><div class="qs">Your minimum charge for one visit.</div><div class="inl"><div class="money"><input type="number" inputmode="decimal" step="1" min="0" id="x_min" aria-label="Minimum charge per visit"></div><span>per visit</span></div></div>
+<div class="ex"><div class="q">Nights and weekends</div><div class="qs">Most of our floor work is at night. Same price at night and on weekends?</div><div class="yn" id="x_nights" role="group" aria-label="Same price at night and on weekends"><button type="button" data-v="Same price" aria-pressed="false">Yes, same price</button><button type="button" data-v="Costs more" aria-pressed="false">No, it costs more</button></div><div class="inl" id="x_nights_more" hidden style="margin-top:var(--s2)"><span>Add</span><div class="pct"><input type="number" inputmode="decimal" step="1" min="0" max="100" id="x_nights_pct" aria-label="Percent more for nights and weekends"></div></div></div>
+</div>
+
+<label class="f" for="x_capacity">How many square feet of strip and wax can your crew finish in one night? <span class="opt">(optional)</span></label>
+<div class="inl"><input type="number" inputmode="numeric" step="500" min="0" id="x_capacity" style="width:160px"><span>sq ft</span></div>
+<label class="f" id="eqLbl">Equipment you own <span class="opt">(pick all that apply)</span></label>
+<div class="chips" id="x_equip" role="group" aria-labelledby="eqLbl"></div>
+</div>
+
+<details class="src" id="srcFloor">
+<summary>Where do these numbers come from?</summary>
+<p>The ranges come from City Wide's own bids and what we pay vendors in <span class="regname">your area</span>. They are not a public price list. Your own customers pay more, because they do not come through us.</p>
+<p>For labor cost, the U.S. Bureau of Labor Statistics reports that cleaning and maintenance workers in the <span id="blsArea">area</span> earned an average of <b id="blsWage">$0</b> an hour in May 2025. <a id="blsLink" href="#" target="_blank" rel="noopener">See the government report</a>.</p>
+</details>
+</section>
+
+<!-- 3b. handyman -->
+<section class="card" id="c_handy" hidden>
+<h2><span class="step" data-n="handy">3</span>Handyman rate</h2>
+<p class="lead">Your price per hour for repair work at our customers' buildings.</p>
+
+<div class="deal">
+<h3>How handyman jobs work with City Wide</h3>
+<ul>
+<li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Our customers have set rates. We do not change their agreement, so your rate has to fit inside it.</span></li>
+<li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>2 hour minimum.</b> A short visit is billed as 2 hours. Never more than 2 hours for a short visit.</span></li>
+<li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>No trip fee</b> in Reno, Sparks or Carson City. No fuel, truck or service fees.</span></li>
+<li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Far away job, like Lake Tahoe or Fernley? We agree on any travel charge with you before the job.</span></li>
+</ul>
+</div>
+
+<div class="grid3">
+<div><label class="f" for="h_rate">Your rate, one worker</label><div class="inl"><div class="money" style="width:140px"><input type="number" inputmode="decimal" step="1" min="0" id="h_rate"></div><span>per hour</span></div></div>
+<div><label class="f" for="h_helper">Helper rate <span class="opt">(optional)</span></label><div class="inl"><div class="money" style="width:140px"><input type="number" inputmode="decimal" step="1" min="0" id="h_helper"></div><span>per hour</span></div><p class="hint">For a second person on a bigger job.</p></div>
+<div><label class="f" for="h_after">Nights and weekends <span class="opt">(optional)</span></label><div class="inl"><div class="money" style="width:140px"><input type="number" inputmode="decimal" step="1" min="0" id="h_after"></div><span>per hour</span></div><p class="hint">Leave empty if it is the same price.</p></div>
+</div>
+
+<label class="f" id="matLbl">Materials and parts</label>
+<div class="yn" id="h_mat" role="group" aria-labelledby="matLbl"><button type="button" data-v="At cost, no markup" aria-pressed="false">My cost, no markup</button><button type="button" data-v="Cost plus markup" aria-pressed="false">My cost plus a markup</button></div>
+<div class="inl" id="h_mat_more" hidden style="margin-top:var(--s2)"><span>Markup</span><div class="pct"><input type="number" inputmode="decimal" step="1" min="0" max="100" id="h_mat_pct" aria-label="Materials markup percent"></div></div>
+
+<label class="f" id="skLbl">What can you do? <span class="opt">(pick all that apply)</span></label>
+<div class="chips" id="h_skills" role="group" aria-labelledby="skLbl"></div>
+<label class="f" id="arLbl">Where will you go?</label>
+<div class="chips" id="h_areas" role="group" aria-labelledby="arLbl"></div>
+
+<div class="grid2">
+<div><label class="f" for="h_license">Nevada contractor license number <span class="opt">(if you have one)</span></label><input type="text" id="h_license" autocomplete="off"></div>
+<div><label class="f" id="insLbl">Do you have liability insurance?</label><div class="yn" id="h_ins" role="group" aria-labelledby="insLbl"><button type="button" data-v="Yes" aria-pressed="false">Yes</button><button type="button" data-v="No" aria-pressed="false">No</button></div></div>
+</div>
+
+<label class="agree" id="agreeBox"><input type="checkbox" id="h_agree"><span>I understand: <b>2 hour minimum</b>, <b>no trip fee</b> in Reno, Sparks or Carson City, and <b>no extra fees</b> unless City Wide agrees first.</span></label>
+</section>
+
+<!-- 4. send -->
+<section class="card" id="c_send" hidden>
+<label class="f" for="notes" style="margin-top:0">Anything else we should know? <span class="opt">(optional)</span></label>
+<textarea id="notes" placeholder="Special skills, equipment, how far you travel, best time to call"></textarea>
+<div class="send" style="margin-top:var(--s5)">
+<button type="submit" id="send">Send my rates</button>
+<span id="err" role="alert"></span>
+<span class="saved" id="savedNote" aria-live="polite"></span>
+</div>
+</section>
+</form>
+
+<section class="card fadein" id="done" hidden>
+<div class="chk"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+<h2>Thank you. We have your rates.</h2>
+<p id="doneMsg">Your City Wide team will use them to send you the right jobs.</p>
+<p>Prices change? Open this page again and send new ones. The newest prices are the ones we use.</p>
+<p style="margin-top:var(--s4)"><a href="opportunities.html">See open jobs</a></p>
+</section>
+</main>
+
+<footer class="foot"><div class="fin">
+<b>City Wide Facility Solutions</b> &middot; Las Vegas &amp; Northern Nevada &middot; Questions? Las Vegas: lvcompliance@gocitywide.com &middot; Northern Nevada: rncompliance@gocitywide.com
+<span class="gc">GoCityWide.com</span>
+</div></footer>
+
+<script src="rates-config.js?v=20261215"></script>
+<script>
+"use strict";
+(function(){
+var EXEC = "https://script.google.com/macros/s/AKfycbzfNnrpidCbWB1DeUNgXvRhDFMQgApfpn-3C9GU45wMEHcJpWFl8ZQVo6PUBSRfEVfRdg/exec";
+/* Keep false until VendorRates.gs and its vrate_ line in doPost are deployed. See the note at the top. */
+var BACKEND_READY = true;
+var R = window.CW_RATES;
+var DRAFT_KEY = "cwRatesDraft_v1";
+var qs = new URLSearchParams(location.search);
+var token = (qs.get("t") || "").replace(/[^a-z0-9]/gi, "");
+var preview = !BACKEND_READY || qs.get("preview") === "1";
+var EQUIP = ["Truck mount","Portable extractor","Encapsulation (CRB) machine","Auto scrubber","Propane burnisher","Electric burnisher","Floor buffer (175 rpm)","Stone honing machine","Wet vacuums and fans"];
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
+function money(n){ return "$" + (n >= 10 ? n.toFixed(2).replace(/\.00$/, "") : n.toFixed(2)); }
+function num(v){ v = String(v == null ? "" : v).replace(/[$,%\s]/g, ""); if(v === "") return ""; var n = Number(v); return isNaN(n) || n < 0 ? "" : n; }
+function post(body){ return fetch(EXEC, { method:"POST", headers:{ "Content-Type":"text/plain" }, body:JSON.stringify(body) }).then(function(r){ return r.json(); }); }
+
+var S = { groups:{}, region:"", trades:{}, nights:"", mat:"", ins:"", equip:{}, skills:{}, areas:{}, vendor:null };
+
+/* ---------- build the service rows ---------- */
+function buildGroups(){
+  var h = "";
+  R.GROUPS.forEach(function(g){
+    h += '<div class="group" data-g="' + g.id + '" hidden><h3>' + esc(g.label) + '<span class="cnt" data-cnt="' + g.id + '"></span></h3>' +
+      '<div class="cols" aria-hidden="true"><span></span><span>Low</span><span>Medium</span><span>High</span></div>';
+    g.items.forEach(function(it){
+      var unit = it.unit ? "per " + it.unit : "per sq ft";
+      h += '<div class="svc" data-id="' + it.id + '"><div class="lbl"><div class="nm" id="n_' + it.id + '">' + esc(it.name) + '</div><div class="say">' + esc(it.say) + '</div>' +
+        '<span class="pay" data-pay="' + it.id + '"></span></div>' +
+        ["low","mid","high"].map(function(k, i){
+          var lab = ["Low","Medium","High"][i];
+          return '<div class="money"><span class="ml">' + lab + '</span><input type="number" inputmode="decimal" step="0.01" min="0" data-k="' + k + '" aria-label="' + esc(it.name) + ', ' + lab + ', ' + unit + '"></div>';
+        }).join("") + '<div class="warn" hidden></div></div>';
+    });
+    h += '</div>';
+  });
+  $("groups").innerHTML = h;
+}
+function paintRanges(){
+  var reg = S.region || "lv";
+  R.GROUPS.forEach(function(g){ g.items.forEach(function(it){
+    var el = document.querySelector('[data-pay="' + it.id + '"]'), rg = R.range(it, reg), unit = it.unit ? " per " + it.unit : " per sq ft";
+    if(!rg){ el.className = "pay none"; el.textContent = "Tell us your price"; return; }
+    el.className = "pay";
+    el.innerHTML = "We usually pay <b>" + (rg[0] === rg[1] ? money(rg[0]) : money(rg[0]) + " to " + money(rg[1])) + "</b>" + esc(unit);
+  }); });
+  var m = R.MARKET[reg] || R.MARKET.lv;
+  Array.prototype.forEach.call(document.querySelectorAll(".regname"), function(el){ el.textContent = m.label; });
+  $("blsArea").textContent = m.area + " area"; $("blsWage").textContent = "$" + m.wage; $("blsLink").href = m.url;
+}
+function chipRow(id, list, store){
+  $(id).innerHTML = list.map(function(x){ return '<button type="button" aria-pressed="false" data-v="' + esc(x) + '">' + esc(x) + '</button>'; }).join("");
+  $(id).addEventListener("click", function(e){
+    var b = e.target.closest("button"); if(!b) return;
+    var v = b.getAttribute("data-v"), on = b.getAttribute("aria-pressed") !== "true";
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    if(on) store[v] = 1; else delete store[v];
+    saveDraft();
+  });
+}
+function oneOf(id, key, onPick){
+  $(id).addEventListener("click", function(e){
+    var b = e.target.closest("button"); if(!b || b.disabled) return;
+    Array.prototype.forEach.call($(id).querySelectorAll("button"), function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+    S[key] = b.getAttribute("data-v"); if(onPick) onPick(S[key]); saveDraft();
+  });
+}
+function setPressed(id, v){ Array.prototype.forEach.call($(id).querySelectorAll("button"), function(x){ x.setAttribute("aria-pressed", x.getAttribute("data-v") === v ? "true" : "false"); }); }
+
+function buildGroupPick(){
+  $("gpick").innerHTML = R.GROUPS.map(function(g){ return '<button type="button" aria-pressed="false" data-v="' + g.id + '">' + esc(g.label.replace(/ \(.*\)$/, "")) + '</button>'; }).join("");
+  $("gpick").addEventListener("click", function(e){
+    var b = e.target.closest("button"); if(!b) return;
+    var v = b.getAttribute("data-v"), on = b.getAttribute("aria-pressed") !== "true";
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    if(on) S.groups[v] = 1; else delete S.groups[v];
+    showGroups(); saveDraft();
+  });
+}
+function showGroups(){
+  R.GROUPS.forEach(function(g){
+    var el = document.querySelector('.group[data-g="' + g.id + '"]');
+    el.hidden = !S.groups[g.id] && !el.querySelector(".svc.has");
+    var b = document.querySelector('#gpick [data-v="' + g.id + '"]'); if(b) b.setAttribute("aria-pressed", el.hidden ? "false" : "true");
+    if(!el.hidden) S.groups[g.id] = 1;
+  });
+  $("gpHint").hidden = Object.keys(S.groups).length > 0;
+}
+
+/* ---------- flow ---------- */
+function setRegion(v){
+  S.region = v; setPressed("region", v);
+  var hb = document.querySelector('#trade [data-v="handy"]');
+  if(v === "lv"){ hb.disabled = true; delete S.trades.handy; hb.setAttribute("aria-pressed", "false"); $("handySub").textContent = "Northern Nevada only for now"; }
+  else { hb.disabled = false; $("handySub").textContent = "Repairs, painting, installs in Reno, Sparks and Carson City"; }
+  $("c_what").hidden = false;
+  paintRanges(); showTrades();
+}
+function showTrades(){
+  var f = !!S.trades.floor, h = !!S.trades.handy;
+  $("c_floor").hidden = !f; $("c_handy").hidden = !h; $("c_send").hidden = !(f || h);
+  document.querySelector('[data-n="handy"]').textContent = f ? "4" : "3";
+}
+$("region").addEventListener("click", function(e){ var b = e.target.closest("button"); if(!b) return; setRegion(b.getAttribute("data-v")); saveDraft(); });
+$("trade").addEventListener("click", function(e){
+  var b = e.target.closest("button"); if(!b || b.disabled) return;
+  var v = b.getAttribute("data-v"), on = b.getAttribute("aria-pressed") !== "true";
+  b.setAttribute("aria-pressed", on ? "true" : "false");
+  if(on) S.trades[v] = 1; else delete S.trades[v];
+  showTrades(); saveDraft();
+  if(on){ var target = $(v === "floor" ? "c_floor" : "c_handy"); setTimeout(function(){ target.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start" }); }, 60); }
+});
+oneOf("x_nights", "nights", function(v){ $("x_nights_more").hidden = v !== "Costs more"; });
+oneOf("h_mat", "mat", function(v){ $("h_mat_more").hidden = v !== "Cost plus markup"; });
+oneOf("h_ins", "ins");
+
+/* row checks: mark rows with a price, warn when low is above high */
+$("groups").addEventListener("input", function(e){ var row = e.target.closest(".svc"); if(row) checkRow(row); saveDraftSoon(); });
+function rowVals(row){ var o = {}; Array.prototype.forEach.call(row.querySelectorAll("input"), function(i){ o[i.getAttribute("data-k")] = num(i.value); }); return o; }
+function checkRow(row){
+  var v = rowVals(row), any = v.low !== "" || v.mid !== "" || v.high !== "", w = row.querySelector(".warn"), msg = "";
+  row.classList.toggle("has", any);
+  var seq = [v.low, v.mid, v.high].filter(function(x){ return x !== ""; });
+  for(var i = 1; i < seq.length; i++) if(seq[i] < seq[i - 1]){ msg = "Low should be the smallest number and High the biggest."; break; }
+  var it = R.find(row.getAttribute("data-id"));
+  if(!msg && it && !it.unit && seq.some(function(x){ return x >= 20; })) msg = "This is a price per square foot. Did you mean " + money(seq[0] / 100) + "?";
+  w.textContent = msg; w.hidden = !msg;
+  counts();
+}
+function counts(){
+  R.GROUPS.forEach(function(g){
+    var n = document.querySelectorAll('[data-g="' + g.id + '"] .svc.has').length;
+    document.querySelector('[data-cnt="' + g.id + '"]').textContent = n ? n + " filled in" : "";
+  });
+}
+document.addEventListener("input", function(e){ if(!e.target.closest("#groups")) saveDraftSoon(); });
+
+/* ---------- draft, so a phone call does not lose the work ---------- */
+var draftT = null;
+function saveDraftSoon(){ clearTimeout(draftT); draftT = setTimeout(saveDraft, 600); }
+function collect(){
+  var floor = [];
+  Array.prototype.forEach.call(document.querySelectorAll("#groups .svc"), function(row){
+    var v = rowVals(row); if(v.low === "" && v.mid === "" && v.high === "") return;
+    var it = R.find(row.getAttribute("data-id")), rg = R.range(it, S.region || "lv");
+    floor.push({ id:it.id, name:it.name, unit:it.unit || "sq ft", low:v.low, mid:v.mid, high:v.high, our_low:rg ? rg[0] : "", our_high:rg ? rg[1] : "" });
+  });
+  return {
+    company:$("company").value.trim(), name:$("name").value.trim(), email:$("email").value.trim(), phone:$("phone").value.trim(),
+    region:S.region, trades:Object.keys(S.trades), groups:Object.keys(S.groups),
+    floor:S.trades.floor ? floor : [],
+    floor_extras:S.trades.floor ? { furn_heavy:num($("x_furn_heavy").value), furn_none:num($("x_furn_none").value), big10_pct:num($("x_big10").value), big25_pct:num($("x_big25").value), min_charge:num($("x_min").value), nights:S.nights, nights_pct:S.nights === "Costs more" ? num($("x_nights_pct").value) : "", capacity_sf:num($("x_capacity").value), equipment:Object.keys(S.equip) } : null,
+    handy:S.trades.handy ? { rate:num($("h_rate").value), helper:num($("h_helper").value), after_hours:num($("h_after").value), materials:S.mat, markup_pct:S.mat === "Cost plus markup" ? num($("h_mat_pct").value) : "", skills:Object.keys(S.skills), areas:Object.keys(S.areas), license:$("h_license").value.trim(), insured:S.ins, agrees:$("h_agree").checked } : null,
+    notes:$("notes").value.trim()
+  };
+}
+function saveDraft(){ try{ var d = collect(); d.raw = rawInputs(); localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); $("savedNote").textContent = "Saved on this device"; }catch(e){} }
+function rawInputs(){ var o = {}; Array.prototype.forEach.call(document.querySelectorAll("#f input[type=number], #f input[type=text], #f input[type=email], #f input[type=tel], #f textarea"), function(i){ if(i.id && i.id !== "hp") o[i.id] = i.value; }); Array.prototype.forEach.call(document.querySelectorAll("#groups .svc"), function(row){ Array.prototype.forEach.call(row.querySelectorAll("input"), function(i){ o[row.getAttribute("data-id") + ":" + i.getAttribute("data-k")] = i.value; }); }); return o; }
+function loadDraft(){
+  var d; try{ d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); }catch(e){ d = null; } if(!d) return;
+  var raw = d.raw || {};
+  Object.keys(raw).forEach(function(k){
+    if(k.indexOf(":") > 0){ var p = k.split(":"), row = document.querySelector('.svc[data-id="' + p[0] + '"]'); if(row){ var i = row.querySelector('[data-k="' + p[1] + '"]'); if(i) i.value = raw[k]; } }
+    else if($(k)) $(k).value = raw[k];
+  });
+  if(d.region) setRegion(d.region);
+  (d.groups || []).forEach(function(g){ S.groups[g] = 1; });
+  (d.trades || []).forEach(function(t){ var b = document.querySelector('#trade [data-v="' + t + '"]'); if(b && !b.disabled){ b.setAttribute("aria-pressed", "true"); S.trades[t] = 1; } });
+  var fx = d.floor_extras || {}, hx = d.handy || {};
+  if(fx.nights){ S.nights = fx.nights; setPressed("x_nights", fx.nights); $("x_nights_more").hidden = fx.nights !== "Costs more"; }
+  (fx.equipment || []).forEach(function(v){ S.equip[v] = 1; }); setChips("x_equip", S.equip);
+  if(hx.materials){ S.mat = hx.materials; setPressed("h_mat", hx.materials); $("h_mat_more").hidden = hx.materials !== "Cost plus markup"; }
+  if(hx.insured){ S.ins = hx.insured; setPressed("h_ins", hx.insured); }
+  (hx.skills || []).forEach(function(v){ S.skills[v] = 1; }); setChips("h_skills", S.skills);
+  (hx.areas || []).forEach(function(v){ S.areas[v] = 1; }); setChips("h_areas", S.areas);
+  $("h_agree").checked = !!hx.agrees;
+  Array.prototype.forEach.call(document.querySelectorAll("#groups .svc"), checkRow);
+  showGroups(); showTrades();
+}
+function setChips(id, store){ Array.prototype.forEach.call($(id).querySelectorAll("button"), function(b){ b.setAttribute("aria-pressed", store[b.getAttribute("data-v")] ? "true" : "false"); }); }
+
+/* ---------- send ---------- */
+function fail(msg, focusEl){
+  $("err").textContent = msg;
+  var old = document.querySelector(".ferr"); if(old) old.remove();
+  if(focusEl){
+    var host = focusEl.closest(".svc, .pick, .chips, .yn, .agree, .inl") || focusEl;
+    var p = document.createElement("p"); p.className = "ferr"; p.textContent = msg; host.insertAdjacentElement("afterend", p);
+    focusEl.focus({ preventScroll:true }); host.scrollIntoView({ block:"center" });
+  }
+  return false;
+}
+function validate(d){
+  $("err").textContent = ""; $("agreeBox").classList.remove("bad"); var o = document.querySelector(".ferr"); if(o) o.remove();
+  if(!S.vendor){
+    if(!d.company) return fail("Type your company name.", $("company"));
+    if(!d.name) return fail("Type your name.", $("name"));
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) return fail("Type a good email address.", $("email"));
+  }
+  if(!d.region) return fail("Pick Las Vegas or Northern Nevada.", document.querySelector("#region button"));
+  if(!d.trades.length) return fail("Pick the work you do.", document.querySelector("#trade button"));
+  if(d.floor_extras && !d.floor.length) return fail("Give a price for at least one floor or carpet service.", document.querySelector("#groups .group:not([hidden]) input") || document.querySelector("#gpick button"));
+  var bad = document.querySelector("#groups .warn:not([hidden])");
+  if(d.floor_extras && bad && /smallest/.test(bad.textContent)) return fail("Check the prices marked in red.", bad.closest(".svc").querySelector("input"));
+  if(d.handy){
+    if(d.handy.rate === "") return fail("Type your handyman rate per hour.", $("h_rate"));
+    if(!d.handy.agrees){ $("agreeBox").classList.add("bad"); return fail("Check the box to agree to the 2 hour minimum and no trip fee.", $("h_agree")); }
+  }
+  return true;
+}
+$("f").addEventListener("submit", function(e){
+  e.preventDefault();
+  if($("hp").value) return;
+  var d = collect(); if(!validate(d)) return;
+  var btn = $("send"); btn.disabled = true; btn.textContent = "Sending...";
+  var finish = function(){ try{ localStorage.removeItem(DRAFT_KEY); }catch(e){} $("f").hidden = true; $("previewNote").hidden = !preview; $("done").hidden = false; window.scrollTo({ top:0 }); };
+  if(preview){ setTimeout(finish, 500); return; }
+  var body = { kind:"vrate_submit", data:d, company_fax:$("hp").value };
+  if(token) body.token = token;
+  post(body).then(function(r){
+    if(r && r.ok){ finish(); return; }
+    btn.disabled = false; btn.textContent = "Send my rates";
+    fail((r && r.error) || "That did not send. Try again in a minute.");
+  }).catch(function(){ btn.disabled = false; btn.textContent = "Send my rates"; fail("No connection. Your answers are saved on this device. Try again in a minute."); });
+});
+
+/* ---------- start ---------- */
+buildGroups();
+buildGroupPick();
+chipRow("x_equip", EQUIP, S.equip);
+chipRow("h_skills", R.HANDY_SKILLS, S.skills);
+chipRow("h_areas", R.HANDY_AREAS, S.areas);
+paintRanges();
+loadDraft();
+showGroups();
+$("previewNote").hidden = !preview;
+var qr = qs.get("region"), qt = qs.get("trade");
+if(qr === "lv" || qr === "nnv") setRegion(qr);
+if(qt === "floor" || qt === "handy"){ var tb = document.querySelector('#trade [data-v="' + qt + '"]'); if(tb && !tb.disabled){ tb.setAttribute("aria-pressed", "true"); S.trades[qt] = 1; showTrades(); } }
+if(token && BACKEND_READY){
+  post({ kind:"vrate_get", token:token }).then(function(r){
+    if(!r || !r.ok || !r.vendor) return;
+    S.vendor = r.vendor;
+    $("whoFields").hidden = true; $("whoKnown").hidden = false; $("knownName").textContent = r.vendor.dba_name;
+    $("whoLead").textContent = "This link is for your company.";
+    if(!S.region && r.vendor.region) setRegion(r.vendor.region);
+  }).catch(function(){});
+}
+})();
+</script>
+</body>
+</html>
