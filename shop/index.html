@@ -211,6 +211,9 @@ main{max-width:1200px; margin:0 auto; padding:16px;}
 .form-grp input:focus,.form-grp textarea:focus{border-color:var(--cw-red);}
 .notice{background:#FDF3F3; border:1px solid var(--cw-red); border-radius:var(--r-ctl); padding:12px; font-size:var(--fs-ui); color:var(--cw-black); line-height:1.55; margin-bottom:14px;}
 .paymethods{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;}
+.acctmodes{grid-template-columns:1fr;}
+.acctmodes input[type=radio]{width:auto; min-height:0; padding:0; flex:none;}
+.acct-hint{color:var(--cw-grey); font-size:var(--fs-caption); margin:6px 0 0;}
 .paymethods label{display:flex; gap:8px; align-items:flex-start; border:1.5px solid var(--cw-border); border-radius:var(--r-ctl); padding:12px; font-size:var(--fs-ui); line-height:1.45; cursor:pointer;}
 .paymethods label.on{border-color:var(--cw-red); background:#FDF3F3;}
 .paymethods input{margin-top:3px;}
@@ -282,7 +285,7 @@ footer b{color:var(--cw-black);}
   .card .imgwrap{height:110px; margin-bottom:10px;}
   .card .controls{flex-wrap:wrap;}
   .card .add-btn{flex-basis:100%;}
-  .paymethods{grid-template-columns:1fr;}
+  .paymethods,.acctmodes{grid-template-columns:1fr;}
 }
 
 /* ---------- 2026-11-21 overhaul ---------- */
@@ -988,9 +991,7 @@ function renderDrawer(){
       <div class="form-grp"><label for="f-name">Your Name <span class="req">*</span></label><input id="f-name" value="${esc(saved.name||"")}"></div>
       <div class="form-grp"><label for="f-company">Company Name <span class="req">*</span></label><input id="f-company" value="${esc(saved.company||"")}"></div>
       <div class="form-grp"><label for="f-email">Email <span class="req">*</span></label><input id="f-email" type="email" value="${esc(saved.email||"")}"></div>
-      <div class="form-grp"><label for="f-account">Primary Account These Supplies Are For <span class="req">*</span></label>
-        <input id="f-account" placeholder="Building or account name" value="${esc(saved.account||"")}">
-      </div>
+      ${acctHTML(saved)}
       <div class="form-grp"><label for="f-region">Which City Wide office? <span class="req">*</span></label>
         <select id="f-region">
           <option value=""${saved.region?"":" selected"}>Select your region</option>
@@ -1077,6 +1078,50 @@ function payMethod(){
   const el=document.querySelector('input[name="paymethod"]:checked');
   return el ? el.value : "deduct";
 }
+// Dec 16 2026 (Robert): the account box was required but free text, so orders came in as
+// "All different accounts" and reached no FSM. Now the vendor says which kind of order it is.
+//   one     -> the building name (generic words like "all" or "various" are refused)
+//   several -> "Several buildings: <the buildings listed>" (the hub routes it to the FSM
+//              who has most of them)
+//   none    -> "Not on an account yet" (new vendor; the hub routes it to Angel)
+const ACCT_NONE="Not on an account yet", ACCT_SEV="Several buildings: ";
+function acctModeOf(a){a=a||""; return a===ACCT_NONE?"none":a.indexOf(ACCT_SEV)===0?"several":a?"one":"";}
+function acctHTML(saved){
+  const a=saved.account||"", m=acctModeOf(a), txt=m==="several"?a.slice(ACCT_SEV.length):m==="one"?a:"";
+  const opt=(v,t,d)=>`<label id="am-lab-${v}" class="${m===v?"on":""}"><input type="radio" name="acctmode" value="${v}" ${m===v?"checked":""} onchange="setAcctMode('${v}')"><span><b>${t}</b><span>${d}</span></span></label>`;
+  return `<div class="form-grp" role="group" aria-labelledby="acct-lab"><label id="acct-lab">Which account are these supplies for? <span class="req">*</span></label>
+        <div class="paymethods acctmodes" id="f-acctmode">
+          ${opt("one","One building","Type the building name.")}
+          ${opt("several","Several of my buildings","List the buildings.")}
+          ${opt("none","Not on an account yet","New vendor, no building yet.")}
+        </div>
+        <div id="acct-box" style="${m==="one"||m==="several"?"":"display:none"}">
+          <label for="f-account" id="acct-box-lab">${m==="several"?"Which buildings? List each one":"Building or account name"} <span class="req">*</span></label>
+          <input id="f-account" value="${esc(txt)}" placeholder="${m==="several"?"Example: Octapharma Decatur, Desert Springs Office":"Example: Octapharma Decatur"}">
+          <p class="acct-hint">Use the building name City Wide uses. Your FSM gets the order.</p>
+        </div>
+      </div>`;
+}
+function setAcctMode(v){
+  ["one","several","none"].forEach(k=>{const l=document.getElementById("am-lab-"+k); if(l) l.classList.toggle("on",k===v);});
+  const box=document.getElementById("acct-box"), lab=document.getElementById("acct-box-lab"), inp=document.getElementById("f-account");
+  box.style.display=v==="none"?"none":"";
+  lab.innerHTML=(v==="several"?"Which buildings? List each one":"Building or account name")+' <span class="req">*</span>';
+  inp.placeholder=v==="several"?"Example: Octapharma Decatur, Desert Springs Office":"Example: Octapharma Decatur";
+  if(v!=="none") inp.focus();
+}
+// Returns the account text to send, or {error} when it can't route to anyone.
+function acctValue(){
+  const r=document.querySelector('input[name="acctmode"]:checked'), m=r?r.value:"";
+  if(!m) return {error:"Pick which account these supplies are for."};
+  if(m==="none") return {value:ACCT_NONE};
+  const t=val("f-account");
+  if(!t) return {error:m==="several"?"List the buildings these supplies are for.":"Type the building these supplies are for."};
+  const generic=/^(all|any|various|varies|multiple|many|several|different|misc\w*|general|stock|n\/?a|none|na|tbd|all accounts|all buildings|all sites|my (sites|buildings|accounts)|all (my |different |of my )?(accounts|buildings|sites|locations))[\s.!]*$/i;
+  if(generic.test(t)||/^(all|various|different|multiple)\b.*\b(accounts|buildings|sites|locations)\b/i.test(t)||/(\b(my|her|his|our|their)|'s) (sites|buildings|accounts|locations)\b/i.test(t))
+    return {error:m==="one"?'Type the building name. If it is for more than one, pick "Several of my buildings" and list them.':"List the building names, not \"all\" or \"various\"."};
+  return {value:m==="several"?ACCT_SEV+t:t};
+}
 function setPay(v){
   const d=document.getElementById("pm-lab-deduct"), c=document.getElementById("pm-lab-card"),
         n=document.getElementById("cc-note"), l=document.getElementById("f-ack-lab");
@@ -1133,16 +1178,19 @@ function placeOrder(info, award){
 async function submitOrder(){
   const info={
     name:val("f-name"), company:val("f-company"), email:val("f-email"),
-    account:val("f-account"), region:val("f-region"), notes:val("f-notes"), pay:payMethod(),
+    account:"", region:val("f-region"), notes:val("f-notes"), pay:payMethod(),
   };
+  const acct=acctValue(); info.account=acct.value||"";
   const err=document.getElementById("f-err");
   let firstBad=null;
-  [["f-name",info.name],["f-company",info.company],["f-email",info.email],["f-account",info.account],["f-region",info.region]].forEach(([fid,v])=>{
+  [["f-name",info.name],["f-company",info.company],["f-email",info.email],["f-region",info.region]].forEach(([fid,v])=>{
     const el=document.getElementById(fid); if(!el) return;
     if(v) el.removeAttribute("aria-invalid"); else { el.setAttribute("aria-invalid","true"); if(!firstBad) firstBad=el; }
   });
   if(firstBad) firstBad.focus();
-  if(!info.name||!info.company||!info.email||!info.account){err.textContent="Please fill in all required fields.";return;}
+  if(!info.name||!info.company||!info.email){err.textContent="Please fill in all required fields.";return;}
+  if(acct.error){err.textContent=acct.error; const fa=document.getElementById("f-account"); if(fa&&fa.offsetParent){fa.setAttribute("aria-invalid","true");fa.focus();} else {const r0=document.querySelector('input[name="acctmode"]'); if(r0) r0.focus();} return;}
+  {const fa=document.getElementById("f-account"); if(fa) fa.removeAttribute("aria-invalid");}
   if(!info.region){err.textContent="Please select your region.";return;}
   if(!document.getElementById("f-ack").checked){err.textContent="Please check the acknowledgment box to submit.";return;}
   err.textContent="";
