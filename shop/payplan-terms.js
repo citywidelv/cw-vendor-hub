@@ -27,7 +27,7 @@
     const due = o.due || 30;
     return [
       ["Who this is between",
-        "This agreement is between your company (\"you\") and " + (g ? "Low Drag, LLC (Las Vegas) or Dash Two, LLC (Northern Nevada), each doing business as City Wide Facility Solutions, whichever one your company works with" : "<span data-fin-entity>" + entity(o.region) + "</span>") + " (\"City Wide\"). City Wide is selling you the items on " + (g ? "each order you place on a payment plan" : "this order") + ". You are buying them for your business, not for personal or household use."],
+        "This agreement is between your company (\"you\") and " + (g ? (ENTITY[o.region] || "Low Drag, LLC (Las Vegas) or Dash Two, LLC (Northern Nevada), each doing business as City Wide Facility Solutions, whichever one your company works with") : "<span data-fin-entity>" + entity(o.region) + "</span>") + " (\"City Wide\"). City Wide is selling you the items on " + (g ? "each order you place on a payment plan" : "this order") + ". You are buying them for your business, not for personal or household use."],
       ["Buying here is your choice",
         "You never have to buy from City Wide. You can buy the same items anywhere, and buying or not buying here has no effect on the work City Wide offers you."],
       ["Price and credit charge",
@@ -53,7 +53,7 @@
         g ? "You may sign this agreement electronically, and an electronic signature counts the same as signing on paper. At checkout, checking the box and typing your name signs that order's schedule under these terms. City Wide emails a copy of each signed schedule to the email on the order. If you did not place an order, tell City Wide within 10 days of that email."
           : "Checking the box and typing your name is your signature, the same as signing on paper. City Wide emails a copy of this agreement and the schedule to the email on this order. If you did not place this order, tell City Wide within 10 days of that email."],
       ["The rest",
-        "Nevada law applies. Any dispute is heard in the courts of " + (g ? "Clark County for Las Vegas orders or Washoe County for Northern Nevada orders" : (COUNTY[o.region] ? "<span data-fin-county>" + COUNTY[o.region] + "</span>" : "<span data-fin-county>Clark County for Las Vegas orders or Washoe County for Northern Nevada orders</span>")) + ". This agreement adds to your vendor agreement. If the two conflict about these payments, this agreement controls."]
+        "Nevada law applies. Any dispute is heard in the courts of " + (g ? countyText(o.region) : (COUNTY[o.region] ? "<span data-fin-county>" + COUNTY[o.region] + "</span>" : "<span data-fin-county>Clark County for Las Vegas orders or Washoe County for Northern Nevada orders</span>")) + ". This agreement adds to your vendor agreement. If the two conflict about these payments, this agreement controls."]
     ];
   }
 
