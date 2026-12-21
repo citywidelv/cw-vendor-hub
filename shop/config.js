@@ -35,16 +35,117 @@ window.CW_CONFIG = {
   ORDER_EMAIL_CC: "rnservicecall@gocitywide.com",
 
   // SPOTLIGHT: one product line called out at the top of the shop home view.
-  // Every catalog row carrying this category shows in the band (and drops out of the
-  // All Products grid below it). Set category to "" to turn the band off.
-  SPOTLIGHT: {
-    category: "Desert Dust Sheets",
-    kicker: "Featured this month",
-    title: "Desert Dust Sheets",
-    sub: "Clean floors faster and easier. Traps up to 8X more dirt, dust and sand than a cotton dust mop.",
-    note: "Las Vegas floors take a beating from fine desert dust and tracked-in sand. These disposable sweep and dust sheets " +
-          "grab it on the first pass instead of pushing it around. Lay a sheet under the flat dust mop you already use, " +
-          "or pair it with the Flip Holder and handle. Use both sides, then throw it away. Nothing to launder.",
+  // Off since Dec 21 2026: the home view now leads with FEATURE (below). To bring the old
+  // band back, set category to a catalog category, for example "Desert Dust Sheets".
+  SPOTLIGHT: { category: "" },
+
+  // SALE: a timed sale. Between start and end, every product whose regular price is over
+  // min_price shows the regular price crossed out and the sale price beside it, and the
+  // cart and the order use the sale price. Outside those dates the shop shows regular
+  // prices again with no edit needed. Times are Pacific. To run another sale, change the
+  // dates and the headline. To stop one early, set end to a past date.
+  //   factor: sale price = regular price x factor.
+  //   exclude_categories: never discounted (kits already carry their own discount).
+  SALE: {
+    start: "2026-12-21T00:00:00-08:00",
+    end:   "2026-12-31T23:59:59-08:00",
+    headline: "Sale on all equipment",
+    min_price: 100,
+    factor: 0.866667,
+    exclude_categories: ["Uniforms", "Starter Chemical Orders"],
+    end_label: "December 31",
+  },
+
+  // EXTRA_PRODUCTS: products sold in the shop that are not on the catalog Sheet yet. Same
+  // fields as a Sheet row. A Sheet row with the same id wins, so once a product is added
+  // to the Sheet its entry here can be deleted. price is the regular price.
+  EXTRA_PRODUCTS: [
+    { id: "F001", name: "Mytee S-300H Tempo Heated Carpet Spotter", sku: "MYT-S300H",
+      categories: "Carpet Spotters; Equipment", fulfillment: "Supplier Order", source: "Staples",
+      price: 1487.69, supplier_sku: "24745460",
+      image: "https://www.staples-3p.com/s7/is/image/Staples/sp317289072_sc7",
+      description: "Heated portable carpet spotter. 600 watt in-line heater, 85 inches of water lift, about a 1 gallon tank, 25 ft cord, 8 ft hose and a 4 inch upholstery tool. 26 lbs. Made in the USA." },
+    { id: "F002", name: "Bissell Little Green Pro Commercial Spot Cleaner", sku: "BIS-BGSS1481",
+      categories: "Carpet Spotters; Equipment", fulfillment: "Supplier Order", source: "Staples",
+      price: 392.29, supplier_sku: "24598617",
+      image: "https://www.staples-3p.com/s7/is/image/Staples/5C240EF9-37B9-4F21-AAE4B8B5E2354C1E_sc7",
+      description: "Commercial carry-along carpet spot cleaner. 3/4 gallon tank, 5.7 amp motor, 20 ft cord and a 6 inch stair tool. 1 year commercial warranty." },
+  ],
+
+  // FEATURE: the featured equipment on the shop home view. Each group shows its items side
+  // by side with no prices; a click opens the item's own page (item.html?id=...) with the
+  // price. Text only: prices always come from the catalog and the SALE block.
+  //   items[].id      catalog id (Sheet row or EXTRA_PRODUCTS)
+  //   items[].tag     one or two words under the photo
+  //   items[].best    who it fits, one line
+  //   items[].points  short side-by-side facts, same order for every item in the group
+  //   items[].why     the reasons to own it, shown on the item's page
+  //   payback         true = the item's page shows the "jobs to pay it off" table
+  FEATURE: {
+    ask_label: "Ask us about an order",
+    groups: [
+      { key: "spotters", title: "Carpet spotters",
+        sub: "Salt rings in Reno. Rain mud in Las Vegas. Holiday spills in every lobby. Take the stain out the same night.",
+        labels: ["Best for", "Water", "Tank", "Weight", "Cord"],
+        items: [
+          { id: "F002", short: "Bissell Little Green Pro", tag: "The starter",
+            best: "A few smaller buildings",
+            points: ["A few smaller buildings", "Cold rinse", "3/4 gallon", "Light, one hand carry", "20 ft"],
+            why: [
+              ["Winter is stain season", "Ice melt in Northern Nevada and rain in Las Vegas both end up in the entry carpet. January is when clients notice."],
+              ["Fix it the same night", "A spot you lift tonight never becomes a complaint tomorrow. No waiting for the next full carpet clean."],
+              ["It rides in your car", "Small enough to carry in one hand and keep in the trunk, so it is there when a building needs it."],
+              ["Stairs and chairs too", "The 6 inch tool reaches stair treads, lobby chairs and office seating."],
+            ] },
+          { id: "F001", short: "Mytee S-300H Tempo", tag: "The pro",
+            best: "Bigger routes and tough stains",
+            points: ["Bigger routes and tough stains", "Heated rinse, 600 W", "About 1 gallon", "26 lbs", "25 ft"],
+            why: [
+              ["Heat does the hard part", "Hot rinse loosens salt rings, coffee and tracked-in mud that cold water leaves behind."],
+              ["Pulls the water back out", "85 inches of water lift means the carpet dries fast and the spot does not wick back."],
+              ["Winter is stain season", "Ice melt in Northern Nevada and rain in Las Vegas both end up in the entry carpet. January is when clients notice."],
+              ["Built for daily work", "Made in the USA with a 25 ft cord and an 8 ft hose, sized for a vendor who cleans several buildings."],
+            ] },
+        ] },
+      { key: "scrubbers", title: "Orbital floor machines",
+        sub: "One machine opens four kinds of paid work: floor scrubs, restroom scrubs, tile and grout scrubs, and bonnet cleaning on carpet.",
+        labels: ["Best for", "Head", "Floor scrubs", "Restroom scrubs", "Tile and grout", "Carpet bonnet"],
+        items: [
+          { id: "P100", short: "Doodle Scrub Deluxe Kit", tag: "Tight spaces", payback: true,
+            best: "Restrooms, edges and stairs",
+            points: ["Restrooms, edges and stairs", "4 x 10 in", "Small rooms and edges", "Yes. Behind toilets, under urinals", "Yes, with the grout pad", "Not its job"],
+            why: [
+              ["Reaches where a mop quits", "Behind toilets, under urinals, along baseboards and on stair treads."],
+              ["Restroom scrubs you can bill", "Turns a restroom deep scrub into a short job one person can do."],
+              ["Grout that looks new", "The tile and grout pad works the grout lines, not just the tile face."],
+              ["Light enough to carry", "About 22 lbs, so it moves between buildings in a car."],
+            ] },
+          { id: "P065", short: "Square Scrub 20 in Pivot", tag: "Open floors", payback: true,
+            best: "Lobbies, halls and open floors",
+            points: ["Lobbies, halls and open floors", "14 x 20 in", "Yes. Large areas fast", "Open restroom floors", "Yes, with the grout pad", "Yes, with a carpet pad"],
+            why: [
+              ["Scrubs square into corners", "The rectangular head cleans to the wall, so there is less edge work by hand."],
+              ["Follows uneven floors", "The pivoting head stays flat on tile and worn floors."],
+              ["Four services, one machine", "Change the pad to move from floor scrubs to tile and grout to bonnet cleaning on carpet."],
+              ["Less chemical, less mess", "Orbital scrubbing does more of the work with the pad, so there is less slurry to pick up."],
+            ] },
+        ],
+        // Example pay per job for the pay-it-off table on the item page. Examples only.
+        payback_examples: [150, 300, 500] },
+    ],
+  },
+
+  // FINANCE: monthly payments on a large order paid by pay deduction.
+  //   live: false = only the preview link shop/?finance=preview shows it.
+  //   tiers: order total over min can be split over up to that many months.
+  //   monthly_pct: finance charge, percent per month on the unpaid balance.
+  //   version: printed on the order with the agreement the vendor accepted.
+  FINANCE: {
+    live: false,
+    monthly_pct: 1.5,
+    tiers: [ { min: 700, months: 3 }, { min: 1000, months: 6 } ],
+    due_days: 30,
+    version: "2026-12-21",
   },
 
   // STARTER_ORDERS: the Starter Chemical Order buttons at the top of Warehouse Quick Order
