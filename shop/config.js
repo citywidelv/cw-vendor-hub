@@ -45,14 +45,22 @@ window.CW_CONFIG = {
   // prices again with no edit needed. Times are Pacific. To run another sale, change the
   // dates and the headline. To stop one early, set end to a past date.
   //   factor: sale price = regular price x factor.
-  //   exclude_categories: never discounted (kits already carry their own discount).
+  //   exclude_categories: left out of the general sale (kits already carry their own discount).
+  //   rules: a category with its own factor. A rule covers every item in that category at any
+  //   price, and wins over factor and exclude_categories. First matching rule wins.
+  //   detail: the words in the sale bar that say what is on sale.
   SALE: {
     start: "2026-12-21T00:00:00-08:00",
     end:   "2026-12-31T23:59:59-08:00",
-    headline: "Sale on all equipment",
+    headline: "End of Year Sale",
+    detail: "All EnvirOx, all uniforms and coats, and everything else over $100.",
     min_price: 100,
     factor: 0.866667,
-    exclude_categories: ["Uniforms", "Starter Chemical Orders"],
+    exclude_categories: ["Starter Chemical Orders"],
+    rules: [
+      { category: "EnvirOx",  factor: 0.8125 },
+      { category: "Uniforms", factor: 0.955882 },
+    ],
     end_label: "December 31",
   },
 
