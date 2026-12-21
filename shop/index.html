@@ -6,11 +6,13 @@
 <title>City Wide Vendor Shop</title>
 <!-- build 2026-09-21: Vendor of the Month award codes at checkout (server-checked, one-time, up to $150). -->
 <!-- build 2026-10-02: orders post straight to the Team Portal backend (kind shop_order), which writes the Orders tab row first and emails second. Formspree retired. Region picker added at checkout. -->
+<!-- build 2026-12-21c: Payment Plan Agreement rewritten in plain words (Harrison review). Wording lives in payplan-terms.js and matches the PandaDoc Exhibit A. Names Low Drag, LLC or Dash Two, LLC from the region picked. "Pay deduction" is now "Off my City Wide payment" (a setoff). The full signed agreement text rides in the order notes, so it lands on the Orders row and in the vendor confirmation email. -->
 <!-- build 2026-12-10: Starter Chemical Order picker at the top of Warehouse Quick Order. Three buttons (EnvirOx, Betco, Betco no dispenser) from CFG.STARTER_ORDERS in config.js; each shows that starter order (one kit row on the catalog Sheet, contents in kit_items with the supplier item no.) with Add to Cart. -->
 <!-- build 2026-11-21: Vendor Hub overhaul. First view is Warehouse Quick Order, the category list and the feature row; products draw once a category is picked or a search is typed. Shared hub menu (../hub-nav.js). Phone cards are rows. Checkout labels tied to fields. Product photos served from img/ when a copy exists (img/map.js). Cart, checkout, award code and the shop_order post are unchanged. Page before this build is commit 5c90f24. -->
-<script src="config.js?v=20261221c"></script>
+<script src="config.js?v=20261221d"></script>
 <script src="coats.js?v=20261221b"></script>
 <script src="sale.js?v=20261221b"></script>
+<script src="payplan-terms.js?v=20261221c"></script>
 <script src="img/map.js?v=20261121"></script>
 <style>
 :root{
@@ -432,8 +434,12 @@ a.chip{text-decoration:none;font-weight:700;border-color:var(--cw-black);}
 .fin-table th:first-child,.fin-table td:first-child{text-align:left;}
 .fin-table th{font-size:var(--fs-caption); color:var(--cw-grey); font-weight:700;}
 .fin-table tfoot td{font-weight:700; border-bottom:none;}
-.fin-terms{margin-top:10px; border:1px solid var(--cw-border); border-radius:var(--r-ctl); background:var(--cw-light-grey); padding:12px; font-size:var(--fs-caption); line-height:1.6; max-height:220px; overflow:auto;}
+.fin-terms{margin-top:10px; border:1px solid var(--cw-border); border-radius:var(--r-ctl); background:var(--cw-light-grey); padding:12px 14px; font-size:var(--fs-caption); line-height:1.6; max-height:300px; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:var(--cw-grey) transparent;}
+.fin-terms:focus-visible{outline:2px solid var(--cw-red); outline-offset:2px;}
 .fin-terms h5{font-size:var(--fs-ui); margin-bottom:6px;}
+.fin-terms .fin-sum{font-size:var(--fs-ui); line-height:1.55; color:var(--cw-black); padding-bottom:10px; margin-bottom:10px; border-bottom:1px solid var(--cw-border); max-width:68ch;}
+.fin-terms li{max-width:72ch;}
+.fin-terms .fin-ver{color:var(--cw-grey);}
 .fin-terms ol{padding-left:18px;}
 .fin-terms li{margin-bottom:6px;}
 .fin .ack{margin:12px 0 10px;}
@@ -1120,7 +1126,7 @@ function renderDrawer(){
       <div class="form-grp"><label for="f-email">Email <span class="req">*</span></label><input id="f-email" type="email" value="${esc(saved.email||"")}"></div>
       ${acctHTML(saved)}
       <div class="form-grp"><label for="f-region">Which City Wide office? <span class="req">*</span></label>
-        <select id="f-region">
+        <select id="f-region" onchange="finRegion()">
           <option value=""${saved.region?"":" selected"}>Select your region</option>
           <option value="Las Vegas"${saved.region==="Las Vegas"?" selected":""}>Las Vegas (Las Vegas, Henderson, North Las Vegas)</option>
           <option value="Northern Nevada"${saved.region==="Northern Nevada"?" selected":""}>Northern Nevada (Reno, Sparks, Carson City)</option>
@@ -1133,7 +1139,7 @@ function renderDrawer(){
         <div class="paymethods">
           <label id="pm-lab-deduct" class="${saved.pay==="card"?"":"on"}">
             <input type="radio" name="paymethod" value="deduct" ${saved.pay==="card"?"":"checked"} onchange="setPay('deduct')">
-            <span><b>Pay deduction</b><span>Settled the usual way. Nothing else to do.</span></span>
+            <span><b>Off my City Wide payment</b><span>Comes off your next monthly City Wide payment. Nothing else to do.</span></span>
           </label>
           <label id="pm-lab-card" class="${saved.pay==="card"?"on":""}">
             <input type="radio" name="paymethod" value="card" ${saved.pay==="card"?"checked":""} onchange="setPay('card')">
@@ -1148,7 +1154,7 @@ function renderDrawer(){
       </div>
       <div id="finBox">${finHTML(saved.pay==="card"?"card":"deduct")}</div>
       <div class="ack"><input type="checkbox" id="f-ack">
-        <label for="f-ack" id="f-ack-lab">I understand prices are estimates, and I authorize this order to be settled by pay deduction. <span class="req">*</span></label>
+        <label for="f-ack" id="f-ack-lab">I understand prices are estimates, and I authorize City Wide to take this order out of my next City Wide payment. <span class="req">*</span></label>
       </div>
       <div id="f-err" role="alert" style="color:var(--cw-red);font-size:var(--fs-ui);font-weight:700;line-height:1.5;"></div>`;
     foot.innerHTML=totalsHTML()+`
@@ -1251,61 +1257,61 @@ function acctValue(){
   return {value:m==="several"?ACCT_SEV+t:t};
 }
 // ---------- Monthly payments (CFG.FINANCE, math in sale.js) ----------
-// Offered only with pay deduction, and only when the order total is over a tier's minimum.
-let finPick=0;   // 0 = one deduction, otherwise the number of monthly payments
+// Offered only with "Off my City Wide payment" (pay value "deduct"), and only when the order total is over a tier's minimum.
+let finPick=0;   // 0 = one payment, otherwise the number of monthly payments
 function finHTML(pay){
   const total=orderTotal(), terms=pay==="card"?[]:SALE.terms(total);
   if(!terms.includes(finPick)) finPick=0;
   if(!terms.length) return "";
   const F=SALE.finance, opt=(m,t,d)=>`<label class="${finPick===m?"on":""}"><input type="radio" name="finterm" value="${m}" ${finPick===m?"checked":""} onchange="setFin(${m})"><span><b>${t}</b><span>${d}</span></span></label>`;
-  const opts=opt(0,"One deduction","The full "+fmt(total)+" comes out of your next monthly payment. No finance charge.")+
-    terms.map(m=>{const sc=SALE.schedule(total,m); return opt(m,m+" monthly payments","First payment "+fmt(sc.first)+", then a little less each month. Finance charge "+fmt(sc.charge)+" in all.");}).join("");
+  const opts=opt(0,"One payment","The full "+fmt(total)+" comes off your next monthly City Wide payment. No credit charge.")+
+    terms.map(m=>{const sc=SALE.schedule(total,m); return opt(m,m+" monthly payments","First payment "+fmt(sc.first)+", then a little less each month. Credit charge "+fmt(sc.charge)+" in all.");}).join("");
   let plan="";
   if(finPick){
     const sc=SALE.schedule(total,finPick);
     plan=`<table class="fin-table"><caption class="sr">Payment schedule</caption>
-        <thead><tr><th scope="col">Payment</th><th scope="col">Toward order</th><th scope="col">Finance charge</th><th scope="col">Deducted</th></tr></thead>
+        <thead><tr><th scope="col">Month</th><th scope="col">Toward items</th><th scope="col">Credit charge</th><th scope="col">Payment</th></tr></thead>
         <tbody>${sc.rows.map(r=>`<tr><td>Month ${r.n}</td><td>${fmt(r.principal)}</td><td>${fmt(r.charge)}</td><td>${fmt(r.payment)}</td></tr>`).join("")}</tbody>
         <tfoot><tr><td>Total</td><td>${fmt(total)}</td><td>${fmt(sc.charge)}</td><td>${fmt(sc.total)}</td></tr></tfoot></table>
-      <div class="fin-terms" tabindex="0" role="region" aria-label="Equipment Payment Agreement">${finTermsHTML(total,sc)}</div>
+      <div class="fin-terms" tabindex="0" role="region" aria-label="Payment Plan Agreement">${finTermsHTML(total,sc)}</div>
       <div class="ack"><input type="checkbox" id="f-finack">
-        <label for="f-finack">I have read the Equipment Payment Agreement above. I agree to it for my company, and I authorize City Wide to deduct each monthly payment shown. <span class="req">*</span></label></div>
-      <div class="form-grp"><label for="f-finsig">Type your full name to sign <span class="req">*</span></label><input id="f-finsig" autocomplete="name"></div>`;
+        <label for="f-finack">I have read the Payment Plan Agreement above. I agree to it for my company, and I authorize City Wide to take each payment shown out of the money it owes my company. <span class="req">*</span></label></div>
+      <div class="form-grp"><label for="f-finsig">Type your full name to sign for your company <span class="req">*</span></label><input id="f-finsig" autocomplete="name"></div>`;
   }
   return `<div class="fin" role="group" aria-labelledby="fin-lab">
       ${F.live?"":'<div class="fin-preview">Preview. Vendors do not see monthly payments yet.</div>'}
       <h4 id="fin-lab">Pay it off over time</h4>
-      <p class="fin-lead">Orders over ${(F.tiers||[]).map(t=>fmt(t.min).replace(/\.00$/,"")+" can be split over "+t.months+" months").join(". Orders over ")}. The finance charge is ${F.monthly_pct}% a month on the balance you still owe.</p>
+      <p class="fin-lead">Orders over ${(F.tiers||[]).map(t=>fmt(t.min).replace(/\.00$/,"")+" can be split over "+t.months+" months").join(". Orders over ")}. The credit charge is ${F.monthly_pct}% a month, only on what you still owe. Pay it off early any time with no fee.</p>
       <div class="fin-opts">${opts}</div>${plan}
     </div>`;
 }
+function finCtx(total,sc){
+  const F=SALE.finance, r=document.getElementById("f-region");
+  return {region:r?r.value:"", cash:fmt(total), rate:sc.rate, apr:sc.apr, charge:fmt(sc.charge), total:fmt(sc.total), months:sc.months, due:F.due_days, version:F.version||""};
+}
 function finTermsHTML(total,sc){
-  const F=SALE.finance;
-  return `<h5>Equipment Payment Agreement</h5>
-    <ol>
-      <li><b>Who and what.</b> This agreement is between your company and the City Wide Facility Solutions office your company contracts with ("City Wide"). It covers the items on this order. You are buying them to use in your business.</li>
-      <li><b>Amount and charge.</b> The amount financed is ${fmt(total)}. The finance charge is ${sc.rate}% a month on the balance you still owe, which is ${sc.apr}% a year. If every payment is made on schedule the finance charge comes to ${fmt(sc.charge)} and the payments total ${fmt(sc.total)}.</li>
-      <li><b>Payments.</b> There are ${sc.months} monthly payments, in the amounts shown in the schedule. Each amount is the minimum payment for that month. City Wide deducts each one from the monthly payment it owes your company, starting with the first monthly payment after the order is placed. Payments do not wait for delivery.</li>
-      <li><b>If a deduction falls short.</b> If the money City Wide owes your company in a month is less than the payment, or your company stops working with City Wide, you pay the rest by credit card, check or another method City Wide accepts, within ${F.due_days} days of City Wide's notice.</li>
-      <li><b>Paying early.</b> You can pay off all or part of the balance at any time. There is no fee, and the finance charge stops on what you pay off.</li>
-      <li><b>Late payment.</b> If a payment is not paid in full within ${F.due_days} days after it is due, the whole unpaid balance becomes due. City Wide may deduct it from any money it owes your company. The finance charge keeps running at the same rate on the unpaid balance until it is paid.</li>
-      <li><b>Final price.</b> Prices on this site are estimates. If the confirmed total is different, City Wide sends you the new schedule before it places the order, and you can cancel then at no cost.</li>
-      <li><b>The equipment.</b> The items are yours when they are delivered. They carry the maker's warranty only. A problem with an item does not pause the payments.</li>
-      <li><b>If we cannot deliver.</b> If City Wide cannot deliver an item, City Wide refunds everything you paid toward that item, including its finance charge, and takes it off the remaining payments.</li>
-      <li><b>Your authority.</b> You confirm that you can sign for your company. Your company stays an independent business. Nothing here makes anyone an employee of City Wide.</li>
-      <li><b>Law.</b> Nevada law applies to this agreement.</li>
-    </ol>
-    <p>Agreement version ${esc(F.version||"")}.</p>`;
+  const P=window.CW_PAYPLAN, o=finCtx(total,sc);
+  return `<h5>Payment Plan Agreement</h5>
+    <p class="fin-sum"><b>In short.</b> ${P.summary(o)}</p>
+    <ol>${P.clauses(o).map(c=>`<li><b>${c[0]}.</b> ${c[1]}</li>`).join("")}</ol>
+    <p class="fin-ver">Agreement version ${esc(o.version)}.</p>`;
+}
+// The region picks the City Wide company that is the seller, so the agreement follows it.
+function finRegion(){
+  const r=document.getElementById("f-region"), v=r?r.value:"";
+  document.querySelectorAll("[data-fin-entity]").forEach(el=>el.textContent=CW_PAYPLAN.entity(v));
+  document.querySelectorAll("[data-fin-county]").forEach(el=>el.textContent=CW_PAYPLAN.countyText(v));
 }
 function setFin(m){ finPick=m; const b=document.getElementById("finBox"); if(b) b.innerHTML=finHTML(payMethod()); }
-// The plan as the order carries it. null when the order is one deduction.
+// The plan as the order carries it. null when the order is one payment.
 function finRecord(name){
   if(!finPick || payMethod()==="card") return null;
   const total=orderTotal(); if(!SALE.terms(total).includes(finPick)) return null;
   const sc=SALE.schedule(total,finPick), F=SALE.finance, when=new Date().toLocaleString();
   return {months:sc.months, financed:+total.toFixed(2), monthly_pct:sc.rate, charge:sc.charge, total:sc.total,
     payments:sc.rows.map(r=>r.payment), signed_by:name, signed_at:when, version:F.version||"",
-    text:`PAYMENT PLAN: ${sc.months} monthly payments by pay deduction. Financed ${fmt(total)} at ${sc.rate}% a month on the unpaid balance. Payments: ${sc.rows.map(r=>fmt(r.payment)).join(", ")}. Finance charge ${fmt(sc.charge)}. Total ${fmt(sc.total)}. Equipment Payment Agreement v${F.version||""} signed by ${name} on ${when}.`};
+    text:`PAYMENT PLAN: ${sc.months} monthly payments taken off City Wide vendor payments (setoff). Cash price ${fmt(total)}. Credit charge ${sc.rate}% a month on the unpaid balance. Payments: ${sc.rows.map(r=>fmt(r.payment)).join(", ")}. Credit charge ${fmt(sc.charge)}. Total ${fmt(sc.total)}. Payment Plan Agreement v${F.version||""} signed by ${name} for the company on ${when} (vendor's device time).`,
+    agreement:CW_PAYPLAN.plain(finCtx(total,sc))};
 }
 function setPay(v){
   { const b=document.getElementById("finBox"); if(b) b.innerHTML=finHTML(v); }
@@ -1316,7 +1322,7 @@ function setPay(v){
   if(n) n.style.display = v==="card" ? "block" : "none";
   if(l) l.innerHTML = v==="card"
     ? 'I understand prices are estimates. I authorize this order to be charged to the card I have on file, at the total City Wide confirms and I approve. <span class="req">*</span>'
-    : 'I understand prices are estimates, and I authorize this order to be settled by pay deduction. <span class="req">*</span>';
+    : 'I understand prices are estimates, and I authorize City Wide to take this order out of my next City Wide payment. <span class="req">*</span>';
 }
 function chQty(id,size,color,d){
   const c=cart.find(x=>x.id===id&&x.size===size&&(x.color||"")===(color||""));
@@ -1340,7 +1346,7 @@ function orderText(info, award){
     award ? `Subtotal: ${fmt(cartTotal())}` : null,
     award ? `VENDOR OF THE MONTH AWARD (${award.code}, ${award.label}): -${fmt(award.discount)}${award.forfeited>0?` (unused ${fmt(award.forfeited)} forfeited, one-time code)`:""}` : null,
     `Estimated Total${award?" after award":""}: ${fmt(award?Math.max(0,cartTotal()-award.discount):cartTotal())}`,
-    info.pay==="card" ? `Payment: CREDIT CARD on file (vendor approves the total before we charge)` : `Payment: Pay deduction (authorized at checkout)`,
+    info.pay==="card" ? `Payment: CREDIT CARD on file (vendor approves the total before we charge)` : `Payment: Off City Wide vendor payment, setoff (authorized at checkout)`,
     info.finance ? info.finance.text : null,
   ].filter(x=>x!==null).join("\n");
 }
@@ -1384,11 +1390,13 @@ async function submitOrder(){
   if(finPick && info.pay!=="card"){
     const fa=document.getElementById("f-finack"), fs=document.getElementById("f-finsig");
     if(fa&&fs){
-      if(!fa.checked){err.textContent="Please check the box to agree to the Equipment Payment Agreement, or pick One deduction.";fa.focus();return;}
-      if(fs.value.trim().length<3){err.textContent="Please type your full name to sign the Equipment Payment Agreement.";fs.setAttribute("aria-invalid","true");fs.focus();return;}
+      if(!fa.checked){err.textContent="Please check the box to agree to the Payment Plan Agreement, or pick One payment.";fa.focus();return;}
+      if(fs.value.trim().length<3){err.textContent="Please type your full name to sign the Payment Plan Agreement.";fs.setAttribute("aria-invalid","true");fs.focus();return;}
       info.finance=finRecord(fs.value.trim());
-      // The backend files the notes with the order, so the plan travels there too.
-      if(info.finance) info.notes=(info.notes?info.notes+"\n":"")+info.finance.text;
+      // The backend files the notes with the order and puts them in the vendor's confirmation
+      // email, so the plan and the full signed agreement travel there too. That email is the
+      // vendor's copy of what they signed.
+      if(info.finance) info.notes=(info.notes?info.notes+"\n":"")+info.finance.text+"\n\n"+info.finance.agreement;
     }
   }
   err.textContent="";

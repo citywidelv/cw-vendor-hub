@@ -874,7 +874,7 @@ function openReview(){
           <option value="Las Vegas"${reg==='Las Vegas'?' selected':''}>Las Vegas (Las Vegas, Henderson, North Las Vegas)</option>
           <option value="Northern Nevada"${reg==='Northern Nevada'?' selected':''}>Northern Nevada (Reno, Sparks, Carson City)</option></select></div>
       <div class="fg"><label for="f-notes">Notes</label><textarea id="f-notes" rows="3" placeholder="Start date, delivery notes, anything we should know">${d('notes')}</textarea></div>
-      <label class="ack"><input type="checkbox" id="f-ack"${DRAFT.ack?' checked':''}><span>I authorize City Wide to charge this order by pay deduction on my next statement.</span></label>
+      <label class="ack"><input type="checkbox" id="f-ack"${DRAFT.ack?' checked':''}><span>I authorize City Wide to take this order out of my next City Wide payment.</span></label>
       ${CFG.PRICING_NOTICE?`<p class="note">${esc(CFG.PRICING_NOTICE)}</p>`:''}
       <p class="note">${m.apt
         ? `<b>Kit discount terms.</b> The apartment community kit discount (${APT_LABEL}) applies to every item in a kit order placed on this page for an apartment community account. It is applied to the City Wide price shown and confirmed by City Wide when the order is processed. Items ship from Staples Business Advantage as one order.`
@@ -895,7 +895,7 @@ function orderText(info,m,lines){
     ...lines.map(l=>`${l.qty} x ${l.it.n}${l.size?' [Size '+l.size+']':''}${l.note?' ['+l.note+']':''} (SKU ${l.it.sku}${l.it.ssku?(l.it.src==='Bennett'?' / Bennett ':' / Staples ')+l.it.ssku:''}) @ ${fmt(l.unit)} = ${fmt(l.line)} [${l.it.ful}]`),
     ``, `Subtotal: ${fmt(m.sub)}`,
     m.disc?`${m.apt?'Apartment Community Kit Discount':'New Building Kit Discount'} (${m.label}): -${fmt(m.disc)}`:`Kit Discount: none`,
-    `Estimated Total: ${fmt(m.grand)}`, `Payment: Pay deduction (authorized at checkout)`
+    `Estimated Total: ${fmt(m.grand)}`, `Payment: Off City Wide vendor payment, setoff (authorized at checkout)`
   ].filter(x=>x!==null).join('\n');
 }
 /* Same item shape the Vendor Shop sends, so the Orders row, the Ops Hub alert and the service
