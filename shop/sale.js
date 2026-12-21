@@ -10,14 +10,20 @@
   // midnight on the last day stops showing sale prices without a reload.
   function on(){ const n=Date.now(); return !!(S.factor && t0<=n && n<=t1); }
   // p is a shop product: {price or regular price passed in, categories[], kit_items[]}.
-  function applies(p, regular){
-    if(!on()) return false;
-    if(p.kit_items && p.kit_items.length) return false;
+  // A category rule (S.rules) wins over the general sale: the first rule the item's categories match.
+  // Rules have their own factor and no minimum price. Kits are never on sale. Returns 0 for no sale.
+  function factorFor(p, regular){
+    if(!on()) return 0;
+    if(p.kit_items && p.kit_items.length) return 0;
+    const cats = p.categories || [];
+    const r = (S.rules||[]).find(x=>cats.includes(x.category));
+    if(r) return r.factor;
     const ex = S.exclude_categories || [];
-    if((p.categories||[]).some(c=>ex.includes(c))) return false;
-    return regular > (S.min_price||0);
+    if(cats.some(c=>ex.includes(c))) return 0;
+    return regular > (S.min_price||0) ? S.factor : 0;
   }
-  function price(p, regular){ return applies(p, regular) ? cents(regular*S.factor) : regular; }
+  function applies(p, regular){ return factorFor(p, regular) > 0; }
+  function price(p, regular){ const f=factorFor(p, regular); return f ? cents(regular*f) : regular; }
   function pctOff(regular, sale){ return regular>0 ? Math.round((1-sale/regular)*100) : 0; }
   // Time left, as short words: "10 days 4 hours", "3 hours 12 minutes", "8 minutes".
   function left(){
