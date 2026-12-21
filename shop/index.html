@@ -8,7 +8,8 @@
 <!-- build 2026-10-02: orders post straight to the Team Portal backend (kind shop_order), which writes the Orders tab row first and emails second. Formspree retired. Region picker added at checkout. -->
 <!-- build 2026-12-10: Starter Chemical Order picker at the top of Warehouse Quick Order. Three buttons (EnvirOx, Betco, Betco no dispenser) from CFG.STARTER_ORDERS in config.js; each shows that starter order (one kit row on the catalog Sheet, contents in kit_items with the supplier item no.) with Add to Cart. -->
 <!-- build 2026-11-21: Vendor Hub overhaul. First view is Warehouse Quick Order, the category list and the feature row; products draw once a category is picked or a search is typed. Shared hub menu (../hub-nav.js). Phone cards are rows. Checkout labels tied to fields. Product photos served from img/ when a copy exists (img/map.js). Cart, checkout, award code and the shop_order post are unchanged. Page before this build is commit 5c90f24. -->
-<script src="config.js?v=20261210a"></script>
+<script src="config.js?v=20261221a"></script>
+<script src="sale.js?v=20261221a"></script>
 <script src="img/map.js?v=20261121"></script>
 <style>
 :root{
@@ -384,6 +385,60 @@ a.chip{text-decoration:none;font-weight:700;border-color:var(--cw-black);}
   .catdir{grid-template-columns:1fr;gap:8px;}
 }
 @media(prefers-reduced-motion:reduce){.catdir summary svg,.card{transition:none;}}
+
+/* Sale bar (CFG.SALE). Sits above the brand row and scrolls away with it. */
+.salebar{background:var(--cw-black); color:#fff;}
+.salebar-inner{max-width:1200px; margin:0 auto; padding:10px 16px; display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 16px; font-size:var(--fs-ui); line-height:1.45;}
+.salebar b{font-size:var(--fs-body); letter-spacing:.01em;}
+.salebar .sb-off{background:var(--cw-red); border-radius:var(--r-ctl); padding:2px 8px; font-weight:700; white-space:nowrap;}
+.salebar .sb-end{margin-left:auto; color:#E9E6E1; font-variant-numeric:tabular-nums;}
+.salebar .sb-end strong{color:#fff;}
+@media(max-width:640px){.salebar .sb-end{margin-left:0; flex-basis:100%;}}
+/* Sale price on a card: regular price crossed out, sale price in red, end date under it. */
+.card .price.saleprice{color:var(--cw-red); margin-bottom:4px;}
+.card .price.saleprice small{color:var(--cw-grey);}
+.saletag{display:inline-block; background:#FDF3F3; color:#A51D25; border:1px solid #F0C4C7; font-size:var(--fs-caption); font-weight:700; padding:3px 9px; border-radius:var(--r-ctl); line-height:1.4; margin-bottom:8px;}
+.ci-was{color:var(--cw-grey); text-decoration:line-through; font-size:var(--fs-caption); display:block;}
+/* Featured equipment (CFG.FEATURE). Items side by side, no prices; a click opens the item page. */
+.feat{margin:8px 0 24px;}
+.feat h2{font-size:var(--fs-h2); line-height:1.25; text-wrap:balance;}
+.feat .feat-sub{font-size:var(--fs-body); color:var(--cw-grey); max-width:68ch; margin:4px 0 16px; text-wrap:pretty;}
+.feat-pair{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+.feat-item{display:grid; grid-template-columns:132px minmax(0,1fr); gap:4px 16px; align-items:start; background:#fff; border:1.5px solid var(--cw-border); border-radius:var(--r-card); padding:16px; color:inherit; text-decoration:none; transition:border-color .18s cubic-bezier(.16,1,.3,1), box-shadow .18s cubic-bezier(.16,1,.3,1);}
+.feat-item img{grid-row:1 / span 4; width:132px; height:132px; object-fit:contain;}
+.feat-item .fi-tag{font-size:var(--fs-caption); font-weight:700; color:#A51D25;}
+.feat-item h3{font-size:var(--fs-lead); line-height:1.3;}
+.feat-item p{font-size:var(--fs-ui); color:var(--cw-grey); line-height:1.5;}
+.feat-item .fi-go{margin-top:8px; font-size:var(--fs-ui); font-weight:700; color:var(--cw-black); display:inline-flex; align-items:center; gap:6px; min-height:28px;}
+.feat-item .fi-go svg{width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; transition:transform .18s cubic-bezier(.16,1,.3,1);}
+@media(hover:hover){.feat-item:hover{border-color:var(--cw-black); box-shadow:var(--lift);} .feat-item:hover .fi-go svg{transform:translateX(3px);}}
+.feat-item:focus-visible{outline:3px solid var(--cw-black); outline-offset:2px;}
+.feat-group + .feat-group{margin-top:28px;}
+@media(max-width:860px){.feat-pair{grid-template-columns:1fr;}}
+@media(max-width:480px){.feat-item{grid-template-columns:88px minmax(0,1fr); padding:12px;} .feat-item img{width:88px; height:88px;}}
+/* Monthly payments at checkout (CFG.FINANCE). */
+.fin{border:1.5px solid var(--cw-border); border-radius:var(--r-ctl); padding:12px; margin-bottom:14px;}
+.fin h4{font-size:var(--fs-ui); margin-bottom:2px;}
+.fin .fin-lead{font-size:var(--fs-caption); color:var(--cw-grey); line-height:1.5; margin-bottom:10px;}
+.fin-opts{display:grid; gap:8px;}
+.fin-opts label{display:flex; gap:8px; align-items:flex-start; border:1.5px solid var(--cw-border); border-radius:var(--r-ctl); padding:10px 12px; font-size:var(--fs-ui); line-height:1.45; cursor:pointer;}
+.fin-opts label.on{border-color:var(--cw-red); background:#FDF3F3;}
+.fin-opts input{margin-top:3px;}
+.fin-opts b{display:block;}
+.fin-opts span span{color:var(--cw-grey); font-size:var(--fs-caption);}
+.fin-table{width:100%; border-collapse:collapse; font-size:var(--fs-ui); margin:12px 0 4px; font-variant-numeric:tabular-nums;}
+.fin-table th,.fin-table td{padding:6px 4px; text-align:right; border-bottom:1px solid var(--cw-border);}
+.fin-table th:first-child,.fin-table td:first-child{text-align:left;}
+.fin-table th{font-size:var(--fs-caption); color:var(--cw-grey); font-weight:700;}
+.fin-table tfoot td{font-weight:700; border-bottom:none;}
+.fin-terms{margin-top:10px; border:1px solid var(--cw-border); border-radius:var(--r-ctl); background:var(--cw-light-grey); padding:12px; font-size:var(--fs-caption); line-height:1.6; max-height:220px; overflow:auto;}
+.fin-terms h5{font-size:var(--fs-ui); margin-bottom:6px;}
+.fin-terms ol{padding-left:18px;}
+.fin-terms li{margin-bottom:6px;}
+.fin .ack{margin:12px 0 10px;}
+.fin .form-grp{margin-bottom:0;}
+.fin-preview{background:#FFF8E1; border:1px solid #E6C76B; border-radius:var(--r-ctl); padding:8px 12px; font-size:var(--fs-caption); font-weight:700; margin-bottom:10px;}
+@media(prefers-reduced-motion:reduce){.feat-item,.feat-item .fi-go svg{transition:none;}}
 </style>
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
@@ -393,6 +448,8 @@ a.chip{text-decoration:none;font-weight:700;border-color:var(--cw-black);}
 <link rel="stylesheet" href="https://citywidelv.github.io/cw-base.css">
 </head>
 <body>
+
+<div class="salebar" id="salebar" hidden><div class="salebar-inner" id="salebarInner"></div></div>
 
 <header>
   <div class="hdr-inner">
@@ -438,6 +495,8 @@ a.chip{text-decoration:none;font-weight:700;border-color:var(--cw-black);}
   <!-- Spotlight bands (CFG.SPOTLIGHT and CFG.KIT_BAND). Each one names a catalog category;
        rows carrying that category render in the band on the home view. -->
   <div id="featuredWrap">
+    <!-- Featured equipment (CFG.FEATURE): items side by side, no prices. -->
+    <section class="feat" id="feature" aria-label="Featured equipment" hidden></section>
     <div class="featrow" id="kitRow">
       <div class="ft"><h3>Starting a new building?</h3><p>Build a starter kit. Answer four questions and the kit sizes itself. A full kit earns up to 10% off.</p></div>
       <a class="kitbtn" href="../kit-builder.html">Build a Starter Kit</a>
@@ -531,16 +590,22 @@ function parseCSV(text){
   return rows;
 }
 
-function displayPrice(p){
+// Regular price: what the catalog says. The timed sale (CFG.SALE, sale.js) sits on top of it.
+function regPrice(p){
   if(p.price) return p.price;
   if(p.cost){ const m = p.margin_pct!=="" ? parseFloat(p.margin_pct) : (CFG.DEFAULT_MARGIN_PCT||0);
     return +(p.cost*(1+m/100)).toFixed(2); }
   return 0;
 }
-function sizePrice(p,size){
+function regSizePrice(p,size){
   if(size && p.size_prices && p.size_prices[size]!==undefined) return p.size_prices[size];
-  return displayPrice(p);
+  return regPrice(p);
 }
+// What the vendor pays today. The same as the regular price unless the sale covers the item.
+const SALE = window.CW_SALE || {on:()=>false, applies:()=>false, price:(p,r)=>r, terms:()=>[], financeLive:()=>false};
+function displayPrice(p){ return SALE.price(p, regPrice(p)); }
+function sizePrice(p,size){ return SALE.price(p, regSizePrice(p,size)); }
+function onSale(p,size){ return SALE.applies(p, regSizePrice(p,size||"")); }
 const fmt = n => "$"+n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,",");
 
 async function fetchCatalogText(){
@@ -586,6 +651,16 @@ async function load(){
       featured:r[idx("featured")]==="1", active:r[idx("active")]!=="0",
     };
   }).filter(p=>p.active && (starterLive() || !p.categories.includes("Starter Chemical Orders")));
+  // Products that are not on the Sheet yet (CFG.EXTRA_PRODUCTS). A Sheet row with the same id wins.
+  (CFG.EXTRA_PRODUCTS||[]).forEach(x=>{
+    if(PRODUCTS.some(p=>p.id===x.id)) return;
+    PRODUCTS.push({id:x.id, name:x.name, sku:x.sku||x.id,
+      categories:(x.categories||"").split(";").map(s=>s.trim()).filter(Boolean),
+      fulfillment:x.fulfillment||"Supplier Order", source:x.source||"", cost:0, margin_pct:"",
+      price:Number(x.price)||0, stock:null, sizes:[], size_prices:{}, image:x.image||"",
+      description:x.description||"", colors:[], logo:"", supplier_sku:x.supplier_sku||"",
+      list_price:0, kit_items:[], featured:false, active:true});
+  });
   cart = JSON.parse(localStorage.getItem("cw_cart")||"[]")
           .filter(c=>PRODUCTS.some(p=>p.id===c.id));
   // Deep link: shop/?cat=Uniforms opens the shop on that category (linked from the Exhibit A).
@@ -597,6 +672,8 @@ async function load(){
     if(qq){ document.getElementById("search").value=qq; }
   }catch(e){}
   buildChips(); render(); updateCartCount();
+  // item.html sends the vendor back here with ?cart=open after Add to Cart.
+  try{ if(new URLSearchParams(location.search).get("cart")==="open" && cart.length) openCart(); }catch(e){}
 }
 
 // ---------- Filters ----------
@@ -604,7 +681,7 @@ function catList(){
   const cats = new Set();
   PRODUCTS.forEach(p=>p.categories.forEach(c=>cats.add(c)));
   const order = ["Starter Chemical Orders","Desert Dust Sheets","EnvirOx","Uniforms","New Building Items","Apartments 5 Days","Apartments 7 Days","Chemicals","Cleaning Tools","Mopping",
-    "Sweeping & Dust Mopping","Window Cleaning","High Dusting","TruShot","FastDraw","3M Flow Control","Vacuums","Floor Machines",
+    "Sweeping & Dust Mopping","Window Cleaning","High Dusting","TruShot","FastDraw","3M Flow Control","Carpet Spotters","Vacuums","Floor Machines",
     "Floor Cleaners","Carts & Dollies","Equipment","PPE","Storage","Kitchens (Sands)","Octapharma"];
   return [...cats].sort((a,b)=>{
     const ia=order.indexOf(a), ib=order.indexOf(b);
@@ -616,7 +693,7 @@ const GROUPS = [
   {key:"Supplies",   cats:["Starter Chemical Orders","Desert Dust Sheets","Chemicals","EnvirOx","TruShot","FastDraw","3M Flow Control","Cleaning Tools","Mopping",
                            "Sweeping & Dust Mopping","Window Cleaning","High Dusting",
                            "Floor Cleaners","Restroom","PPE","Storage"]},
-  {key:"Equipment",  cats:["Vacuums","Floor Machines","Carts & Dollies","Equipment"]},
+  {key:"Equipment",  cats:["Carpet Spotters","Vacuums","Floor Machines","Carts & Dollies","Equipment"]},
   {key:"Uniforms",   cats:["Uniforms"]},
   {key:"New Building", cats:["New Building Items","Apartments 5 Days","Apartments 7 Days"]},
   {key:"Specialty",  cats:["Kitchens (Sands)","Octapharma","Clean Room","GMP Cleaning","Medical Office"]},
@@ -730,13 +807,17 @@ function cardHTML(p){
   const needsMore=p.description.length>90;
   const isKit=p.kit_items.length>0;
   const saving=(p.list_price&&p.list_price>displayPrice(p))?p.list_price-displayPrice(p):0;
-  const priceHTML=saving>0
+  const sale=onSale(p);
+  const priceHTML=sale
+    ? `<span class="was"><span class="sr">Regular price </span>${fmt(regPrice(p))}</span><span class="sr">Sale price </span>${fmt(displayPrice(p))}`
+    : saving>0
     ? `<span class="was">${fmt(p.list_price)}</span>${fmt(displayPrice(p))}<small>kit price, ${p.kit_items.length} items</small>`
     : `${fmt(displayPrice(p))}${p.size_prices&&Object.keys(p.size_prices).length?' <small>larger sizes cost more</small>':''}${isKit?` <small>${p.kit_items.length} items</small>`:''}`;
   return `<div class="card" data-id="${p.id}">
     <div class="imgwrap"><img loading="lazy" decoding="async" src="${esc(imgSrc(p))}" alt="" onerror="imgFail(this,'${p.id}')"></div>
     <h3>${esc(p.name)}</h3>
-    <div class="price${saving>0?' kitprice':''}" id="price-${p.id}">${priceHTML}</div>
+    <div class="price${sale?' saleprice':saving>0?' kitprice':''}" id="price-${p.id}">${priceHTML}</div>
+    ${sale?`<span class="saletag">Save ${fmt(regPrice(p)-displayPrice(p))}. Order by ${esc(SALE.cfg.end_label||"")}</span>`:""}
     ${saving>0?`<span class="save">Kit discount: you save ${fmt(saving)}</span>`:""}
     <div class="stockline">${badge}</div>
     <div class="sku">SKU ${esc(p.sku)}</div>
@@ -824,6 +905,43 @@ function renderStarter(){
 }
 function pickStarter(id){ starterPick=(starterPick===id?null:id); renderStarter(); }
 
+// Featured equipment (CFG.FEATURE). No prices here on purpose: the item page shows them.
+const ARROW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+function renderFeature(){
+  const box=document.getElementById("feature");
+  const groups=((CFG.FEATURE||{}).groups||[]).map(g=>({g, items:(g.items||[]).map(it=>({it,p:PRODUCTS.find(x=>x.id===it.id)})).filter(x=>x.p)})).filter(x=>x.items.length);
+  box.hidden=!groups.length;
+  box.innerHTML=groups.map(({g,items})=>`<div class="feat-group">
+      <h2>${esc(g.title)}</h2>
+      <p class="feat-sub">${esc(g.sub||"")}</p>
+      <div class="feat-pair">${items.map(({it,p})=>`<a class="feat-item" href="item.html?id=${encodeURIComponent(p.id)}">
+        <img src="${esc(imgSrc(p))}" alt="" onerror="imgFail(this,'${p.id}')">
+        <span class="fi-tag">${esc(it.tag||"")}</span>
+        <h3>${esc(it.short||p.name)}</h3>
+        <p>Best for: ${esc((it.best||"").charAt(0).toLowerCase()+(it.best||"").slice(1))}.</p>
+        <span class="fi-go">${SALE.on()&&onSale(p)?"See the sale price":"See the price"} ${ARROW}</span>
+      </a>`).join("")}</div>
+    </div>`).join("");
+}
+// Sale bar (CFG.SALE). "Up to X% off" is worked out from the catalog, so it is always true.
+let saleWasOn=null;
+function renderSaleBar(){
+  const bar=document.getElementById("salebar"), live=SALE.on();
+  if(saleWasOn!==null && saleWasOn!==live){ saleWasOn=live; render(); if(document.getElementById("drawer").classList.contains("show")) renderDrawer(); return; }
+  saleWasOn=live;
+  const items=live?PRODUCTS.filter(p=>onSale(p)):[];
+  bar.hidden=!items.length;
+  if(!items.length){ measureBar(); return; }
+  const max=Math.max(...items.map(p=>SALE.pctOff(regPrice(p),displayPrice(p))));
+  const c=SALE.cfg;
+  document.getElementById("salebarInner").innerHTML=
+    `<b>${esc(c.headline||"Sale")}</b><span class="sb-off">Up to ${max}% off</span>`+
+    `<span>Everything over ${fmt(c.min_price||0).replace(/\.00$/,"")}. The sale price shows on each item.</span>`+
+    `<span class="sb-end">Ends ${esc(c.end_label||"")}. <strong>${SALE.left()} left.</strong> Your order has to be in by then.</span>`;
+  measureBar();
+}
+setInterval(()=>{ if(PRODUCTS.length) renderSaleBar(); }, 30000);
+
 function render(){
   const list=filtered();
   const q=(document.getElementById("search").value||"").trim();
@@ -832,7 +950,9 @@ function render(){
   if(showFeat){
     document.getElementById("featured").innerHTML=PRODUCTS.filter(p=>p.featured).map(cardHTML).join("");
     renderStarter();
+    renderFeature();
   }
+  renderSaleBar();
   // Spotlight bands: product lines called out on the home view. Config-driven, so a new
   // band is a config.js edit plus a category on the Sheet rows, no page change.
   // CFG.KIT_BAND renders first (the apartment community kits), CFG.SPOTLIGHT under it.
@@ -895,7 +1015,8 @@ function livePrice(id){
   const unit=sizePrice(p,size);
   const el=document.getElementById("price-"+id); if(!el) return;
   const up=size&&p.size_prices[size]!==undefined&&p.size_prices[size]>displayPrice(p);
-  el.innerHTML=fmt(unit)+(up?' <small>includes size upcharge</small>':(Object.keys(p.size_prices).length?' <small>larger sizes cost more</small>':''));
+  const was=onSale(p,size)?`<span class="was">${fmt(regSizePrice(p,size))}</span>`:"";
+  el.innerHTML=was+fmt(unit)+(up?' <small>includes size upcharge</small>':(Object.keys(p.size_prices).length?' <small>larger sizes cost more</small>':''));
 }
 function toggleDesc(id,btn){
   const d=document.getElementById("desc-"+id);
@@ -934,7 +1055,8 @@ function cartLines(){
     // The order line carries the full kit contents so the service team can place the
     // supplier order from the email without opening the shop.
     const orderSpec=p.kit_items.length?spec+" | KIT CONTENTS: "+p.kit_items.join("; "):spec;
-    return {...c,p,spec,orderSpec,unit:sizePrice(p,c.size),line:sizePrice(p,c.size)*c.qty};
+    const reg=regSizePrice(p,c.size), unit=sizePrice(p,c.size);
+    return {...c,p,spec,orderSpec,unit,line:unit*c.qty,reg,sale:unit<reg};
   });
 }
 function cartTotal(){return cartLines().reduce((s,l)=>s+l.line,0);}
@@ -978,7 +1100,7 @@ function renderDrawer(){
           </div>
         </div>
         <div class="ci-right">
-          <div class="ci-price">${fmt(l.line)}</div>
+          <div class="ci-price">${l.sale?`<span class="ci-was"><span class="sr">Regular price </span>${fmt(l.reg*l.qty)}</span>`:""}${fmt(l.line)}</div>
           <button class="rm" onclick="rmItem('${l.id}','${esc(l.size)}','${esc(l.color||"")}')">Remove</button>
         </div>
       </div>`).join("");
@@ -1019,6 +1141,7 @@ function renderDrawer(){
         do it once. <a href="../card-authorization.html" target="_blank" rel="noopener">Open the card authorization form</a>,
         then come back and submit your order. Nothing is charged until we confirm your total and you approve it.
       </div>
+      <div id="finBox">${finHTML(saved.pay==="card"?"card":"deduct")}</div>
       <div class="ack"><input type="checkbox" id="f-ack">
         <label for="f-ack" id="f-ack-lab">I understand prices are estimates, and I authorize this order to be settled by pay deduction. <span class="req">*</span></label>
       </div>
@@ -1122,7 +1245,64 @@ function acctValue(){
     return {error:m==="one"?'Type the building name. If it is for more than one, pick "Several of my buildings" and list them.':"List the building names, not \"all\" or \"various\"."};
   return {value:m==="several"?ACCT_SEV+t:t};
 }
+// ---------- Monthly payments (CFG.FINANCE, math in sale.js) ----------
+// Offered only with pay deduction, and only when the order total is over a tier's minimum.
+let finPick=0;   // 0 = one deduction, otherwise the number of monthly payments
+function finHTML(pay){
+  const total=orderTotal(), terms=pay==="card"?[]:SALE.terms(total);
+  if(!terms.includes(finPick)) finPick=0;
+  if(!terms.length) return "";
+  const F=SALE.finance, opt=(m,t,d)=>`<label class="${finPick===m?"on":""}"><input type="radio" name="finterm" value="${m}" ${finPick===m?"checked":""} onchange="setFin(${m})"><span><b>${t}</b><span>${d}</span></span></label>`;
+  const opts=opt(0,"One deduction","The full "+fmt(total)+" comes out of your next monthly payment. No finance charge.")+
+    terms.map(m=>{const sc=SALE.schedule(total,m); return opt(m,m+" monthly payments","First payment "+fmt(sc.first)+", then a little less each month. Finance charge "+fmt(sc.charge)+" in all.");}).join("");
+  let plan="";
+  if(finPick){
+    const sc=SALE.schedule(total,finPick);
+    plan=`<table class="fin-table"><caption class="sr">Payment schedule</caption>
+        <thead><tr><th scope="col">Payment</th><th scope="col">Toward order</th><th scope="col">Finance charge</th><th scope="col">Deducted</th></tr></thead>
+        <tbody>${sc.rows.map(r=>`<tr><td>Month ${r.n}</td><td>${fmt(r.principal)}</td><td>${fmt(r.charge)}</td><td>${fmt(r.payment)}</td></tr>`).join("")}</tbody>
+        <tfoot><tr><td>Total</td><td>${fmt(total)}</td><td>${fmt(sc.charge)}</td><td>${fmt(sc.total)}</td></tr></tfoot></table>
+      <div class="fin-terms" tabindex="0" role="region" aria-label="Equipment Payment Agreement">${finTermsHTML(total,sc)}</div>
+      <div class="ack"><input type="checkbox" id="f-finack">
+        <label for="f-finack">I have read the Equipment Payment Agreement above. I agree to it for my company, and I authorize City Wide to deduct each monthly payment shown. <span class="req">*</span></label></div>
+      <div class="form-grp"><label for="f-finsig">Type your full name to sign <span class="req">*</span></label><input id="f-finsig" autocomplete="name"></div>`;
+  }
+  return `<div class="fin" role="group" aria-labelledby="fin-lab">
+      ${F.live?"":'<div class="fin-preview">Preview. Vendors do not see monthly payments yet.</div>'}
+      <h4 id="fin-lab">Pay it off over time</h4>
+      <p class="fin-lead">Orders over ${(F.tiers||[]).map(t=>fmt(t.min).replace(/\.00$/,"")+" can be split over "+t.months+" months").join(". Orders over ")}. The finance charge is ${F.monthly_pct}% a month on the balance you still owe.</p>
+      <div class="fin-opts">${opts}</div>${plan}
+    </div>`;
+}
+function finTermsHTML(total,sc){
+  const F=SALE.finance;
+  return `<h5>Equipment Payment Agreement</h5>
+    <ol>
+      <li><b>Who and what.</b> This agreement is between your company and the City Wide Facility Solutions office your company contracts with ("City Wide"). It covers the items on this order. You are buying them to use in your business.</li>
+      <li><b>Amount and charge.</b> The amount financed is ${fmt(total)}. The finance charge is ${sc.rate}% a month on the balance you still owe, which is ${sc.apr}% a year. If every payment is made on schedule the finance charge comes to ${fmt(sc.charge)} and the payments total ${fmt(sc.total)}.</li>
+      <li><b>Payments.</b> There are ${sc.months} monthly payments, in the amounts shown in the schedule. Each amount is the minimum payment for that month. City Wide deducts each one from the monthly payment it owes your company, starting with the first monthly payment after the order is delivered.</li>
+      <li><b>If a deduction falls short.</b> If the money City Wide owes your company in a month is less than the payment, or your company stops working with City Wide, you pay the rest by credit card, check or another method City Wide accepts, within ${F.due_days} days of City Wide's notice.</li>
+      <li><b>Paying early.</b> You can pay off all or part of the balance at any time. There is no fee, and the finance charge stops on what you pay off.</li>
+      <li><b>Late payment.</b> If a payment is not paid in full within ${F.due_days} days after it is due, the whole unpaid balance becomes due. City Wide may deduct it from any money it owes your company. The finance charge keeps running at the same rate on the unpaid balance until it is paid.</li>
+      <li><b>Final price.</b> Prices on this site are estimates. If the confirmed total is different, City Wide sends you the new schedule before it places the order, and you can cancel then at no cost.</li>
+      <li><b>The equipment.</b> The items are yours when they are delivered. They carry the maker's warranty only. A problem with an item does not pause the payments.</li>
+      <li><b>Your authority.</b> You confirm that you can sign for your company. Your company stays an independent business. Nothing here makes anyone an employee of City Wide.</li>
+      <li><b>Law.</b> Nevada law applies to this agreement.</li>
+    </ol>
+    <p>Agreement version ${esc(F.version||"")}.</p>`;
+}
+function setFin(m){ finPick=m; const b=document.getElementById("finBox"); if(b) b.innerHTML=finHTML(payMethod()); }
+// The plan as the order carries it. null when the order is one deduction.
+function finRecord(name){
+  if(!finPick || payMethod()==="card") return null;
+  const total=orderTotal(); if(!SALE.terms(total).includes(finPick)) return null;
+  const sc=SALE.schedule(total,finPick), F=SALE.finance, when=new Date().toLocaleString();
+  return {months:sc.months, financed:+total.toFixed(2), monthly_pct:sc.rate, charge:sc.charge, total:sc.total,
+    payments:sc.rows.map(r=>r.payment), signed_by:name, signed_at:when, version:F.version||"",
+    text:`PAYMENT PLAN: ${sc.months} monthly payments by pay deduction. Financed ${fmt(total)} at ${sc.rate}% a month on the unpaid balance. Payments: ${sc.rows.map(r=>fmt(r.payment)).join(", ")}. Finance charge ${fmt(sc.charge)}. Total ${fmt(sc.total)}. Equipment Payment Agreement v${F.version||""} signed by ${name} on ${when}.`};
+}
 function setPay(v){
+  { const b=document.getElementById("finBox"); if(b) b.innerHTML=finHTML(v); }
   const d=document.getElementById("pm-lab-deduct"), c=document.getElementById("pm-lab-card"),
         n=document.getElementById("cc-note"), l=document.getElementById("f-ack-lab");
   if(d) d.className = v==="card" ? "" : "on";
@@ -1143,7 +1323,7 @@ function rmItem(id,size,color){cart=cart.filter(x=>!(x.id===id&&x.size===size&&(
 // ---------- Submit ----------
 function orderText(info, award){
   const lines=cartLines().map(l=>
-    `${l.qty} x ${l.p.name}${l.orderSpec?" ["+l.orderSpec+"]":""} (SKU ${l.p.sku}${l.p.supplier_sku?(l.p.source==="Bennett"?" / Bennett ":" / Staples ")+l.p.supplier_sku:""}) @ ${fmt(l.unit)} = ${fmt(l.line)} [${l.p.fulfillment}]`);
+    `${l.qty} x ${l.p.name}${l.orderSpec?" ["+l.orderSpec+"]":""} (SKU ${l.p.sku}${l.p.supplier_sku?(l.p.source==="Bennett"?" / Bennett ":" / Staples ")+l.p.supplier_sku:""}) @ ${fmt(l.unit)}${l.sale?` (SALE, regular ${fmt(l.reg)})`:""} = ${fmt(l.line)} [${l.p.fulfillment}]`);
   return [
     `VENDOR ORDER - ${new Date().toLocaleString()}`,
     `Name: ${info.name}`, `Company: ${info.company}`, `Email: ${info.email}`,
@@ -1155,6 +1335,7 @@ function orderText(info, award){
     award ? `VENDOR OF THE MONTH AWARD (${award.code}, ${award.label}): -${fmt(award.discount)}${award.forfeited>0?` (unused ${fmt(award.forfeited)} forfeited, one-time code)`:""}` : null,
     `Estimated Total${award?" after award":""}: ${fmt(award?Math.max(0,cartTotal()-award.discount):cartTotal())}`,
     info.pay==="card" ? `Payment: CREDIT CARD on file (vendor approves the total before we charge)` : `Payment: Pay deduction (authorized at checkout)`,
+    info.finance ? info.finance.text : null,
   ].filter(x=>x!==null).join("\n");
 }
 // The order IS the sheet write. One POST to the Team Portal backend (kind shop_order):
@@ -1167,10 +1348,11 @@ function placeOrder(info, award){
   const payload={
     kind:"shop_order",
     vendor:info,
-    items:cartLines().map(l=>({id:l.id,sku:l.p.sku,supplier_sku:l.p.source==="Bennett"?(l.p.supplier_sku||""):"",name:l.p.name,size:l.size,color:l.color||"",logo:l.p.logo||"",spec:[l.orderSpec,(l.p.source!=="Bennett"&&l.p.supplier_sku)?"Staples "+l.p.supplier_sku:""].filter(Boolean).join(" / "),qty:l.qty,unit:l.unit,line:+l.line.toFixed(2),fulfillment:l.p.fulfillment||""})),
+    items:cartLines().map(l=>({id:l.id,sku:l.p.sku,supplier_sku:l.p.source==="Bennett"?(l.p.supplier_sku||""):"",name:l.p.name,size:l.size,color:l.color||"",logo:l.p.logo||"",spec:[l.orderSpec,(l.p.source!=="Bennett"&&l.p.supplier_sku)?"Staples "+l.p.supplier_sku:"",l.sale?"SALE price, regular "+fmt(l.reg):""].filter(Boolean).join(" / "),qty:l.qty,unit:l.unit,line:+l.line.toFixed(2),fulfillment:l.p.fulfillment||""})),
     subtotal:+cartTotal().toFixed(2),
     coupon:award?award.code:"", coupon_label:award?award.label:"", discount:award?award.discount:0,
     total:total,
+    finance:info.finance||null,
   };
   return fetch(CFG.ORDERS_WEBHOOK,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(payload)})
     .then(r=>r.json());
@@ -1193,8 +1375,18 @@ async function submitOrder(){
   {const fa=document.getElementById("f-account"); if(fa) fa.removeAttribute("aria-invalid");}
   if(!info.region){err.textContent="Please select your region.";return;}
   if(!document.getElementById("f-ack").checked){err.textContent="Please check the acknowledgment box to submit.";return;}
+  if(finPick && info.pay!=="card"){
+    const fa=document.getElementById("f-finack"), fs=document.getElementById("f-finsig");
+    if(fa&&fs){
+      if(!fa.checked){err.textContent="Please check the box to agree to the Equipment Payment Agreement, or pick One deduction.";fa.focus();return;}
+      if(fs.value.trim().length<3){err.textContent="Please type your full name to sign the Equipment Payment Agreement.";fs.setAttribute("aria-invalid","true");fs.focus();return;}
+      info.finance=finRecord(fs.value.trim());
+      // The backend files the notes with the order, so the plan travels there too.
+      if(info.finance) info.notes=(info.notes?info.notes+"\n":"")+info.finance.text;
+    }
+  }
   err.textContent="";
-  localStorage.setItem("cw_vendor",JSON.stringify(info));
+  localStorage.setItem("cw_vendor",JSON.stringify({...info, finance:undefined, notes:""}));
   const btn=document.getElementById("submitBtn");
   btn.disabled=true;btn.textContent="Submitting...";
 
@@ -1243,7 +1435,7 @@ function addMailFallback(text){
   foot.appendChild(a);
 }
 function orderSuccess(mailed, award, id){
-  cart=[];saveCart();
+  cart=[];saveCart();finPick=0;
   document.getElementById("drawerBody").innerHTML=`
     <div class="success">
       <div class="check">&#10003;</div>
