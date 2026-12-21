@@ -153,7 +153,7 @@ window.CW_CONFIG = {
     monthly_pct: 1.5,
     tiers: [ { min: 700, months: 3 }, { min: 1000, months: 6 } ],
     due_days: 30,
-    version: "2026-12-21c",
+    version: "2026-12-21d",
   },
 
   // STARTER_ORDERS: the Starter Chemical Order buttons at the top of Warehouse Quick Order

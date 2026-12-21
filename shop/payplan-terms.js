@@ -22,6 +22,17 @@
     return "You are buying " + o.cash + " in items from City Wide and paying over " + o.months + " months. Each payment comes off the money City Wide pays your company. The credit charge is " + o.rate + "% a month on what you still owe, " + o.charge + " in all if you pay on schedule. You can pay it off early with no fee.";
   }
 
+  // "The short version": five friendly lines shown above the full terms.
+  function highlights(o){
+    return [
+      o.generic ? "Get what your business needs now and pay over 3 or 6 months." : "Get your items now and pay over " + o.months + " months.",
+      "Each payment comes off your monthly City Wide payment. Nothing extra to do.",
+      "The credit charge is " + o.rate + "% a month, only on what you still owe" + (o.generic ? "." : ", " + o.charge + " in all if you pay on schedule."),
+      "Pay it off early any time. No fee.",
+      "Buying here is always your choice."
+    ];
+  }
+
   function clauses(o){
     const g = !!o.generic;
     const due = o.due || 30;
@@ -44,7 +55,7 @@
       ["If the final price changes",
         "Prices in the shop are estimates. If the confirmed total is lower, your payments go down to match. If it is higher, City Wide emails you the new schedule and places the order only after you say yes."],
       ["Your items",
-        "The items become yours, and your responsibility, when they are delivered. City Wide keeps a security interest in them, which means a right to take them back, until they are paid for. They come with the maker's warranty only, and a problem with an item does not pause your payments. <b>CITY WIDE GIVES NO OTHER WARRANTY, EXPRESS OR IMPLIED, INCLUDING ANY WARRANTY OF MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE.</b>"],
+        "The items become yours, and your responsibility, when they are delivered. City Wide keeps a security interest in them, which means a right to take them back, until they are paid for. They come with the maker's warranty only, and a problem with an item does not pause your payments. <b>Please note: City Wide gives no other warranty, express or implied, including any warranty of merchantability or fitness for a particular purpose.</b>"],
       ["If City Wide cannot deliver",
         "If City Wide cannot deliver an item, City Wide refunds everything you paid toward that item, including its credit charge, and takes it off your remaining payments."],
       ["You stay independent",
@@ -62,12 +73,12 @@
   // Plain text of the whole agreement, for the order record and the vendor's emailed copy.
   function plain(o){
     const strip = s => String(s).replace(/<[^>]+>/g, "");
-    const lines = ["PAYMENT PLAN AGREEMENT" + (o.version ? " (version " + o.version + ")" : ""), "", "In short: " + summary(o), ""];
+    const lines = ["PAYMENT PLAN AGREEMENT" + (o.version ? " (version " + o.version + ")" : ""), "", "The short version:"].concat(highlights(o).map(h => "- " + h), [""]);
     clauses(o).forEach((c, i) => lines.push((i + 1) + ". " + c[0] + ". " + strip(c[1])));
     return lines.join("\n");
   }
 
-  const api = { entity, countyText, summary, clauses, plain, ENTITY, COUNTY };
+  const api = { entity, countyText, summary, highlights, clauses, plain, ENTITY, COUNTY };
   if (typeof window !== "undefined") window.CW_PAYPLAN = api;
   if (typeof module !== "undefined") module.exports = api;
 })();

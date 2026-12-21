@@ -9,10 +9,10 @@
 <!-- build 2026-12-21c: Payment Plan Agreement rewritten in plain words (Harrison review). Wording lives in payplan-terms.js and matches the PandaDoc Exhibit A. Names Low Drag, LLC or Dash Two, LLC from the region picked. "Pay deduction" is now "Off my City Wide payment" (a setoff). The full signed agreement text rides in the order notes, so it lands on the Orders row and in the vendor confirmation email. -->
 <!-- build 2026-12-10: Starter Chemical Order picker at the top of Warehouse Quick Order. Three buttons (EnvirOx, Betco, Betco no dispenser) from CFG.STARTER_ORDERS in config.js; each shows that starter order (one kit row on the catalog Sheet, contents in kit_items with the supplier item no.) with Add to Cart. -->
 <!-- build 2026-11-21: Vendor Hub overhaul. First view is Warehouse Quick Order, the category list and the feature row; products draw once a category is picked or a search is typed. Shared hub menu (../hub-nav.js). Phone cards are rows. Checkout labels tied to fields. Product photos served from img/ when a copy exists (img/map.js). Cart, checkout, award code and the shop_order post are unchanged. Page before this build is commit 5c90f24. -->
-<script src="config.js?v=20261221d"></script>
+<script src="config.js?v=20261221e"></script>
 <script src="coats.js?v=20261221b"></script>
 <script src="sale.js?v=20261221b"></script>
-<script src="payplan-terms.js?v=20261221d"></script>
+<script src="payplan-terms.js?v=20261221e"></script>
 <script src="img/map.js?v=20261121"></script>
 <style>
 :root{
@@ -436,8 +436,12 @@ a.chip{text-decoration:none;font-weight:700;border-color:var(--cw-black);}
 .fin-table tfoot td{font-weight:700; border-bottom:none;}
 .fin-terms{margin-top:10px; border:1px solid var(--cw-border); border-radius:var(--r-ctl); background:var(--cw-light-grey); padding:12px 14px; font-size:var(--fs-caption); line-height:1.6; max-height:300px; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:var(--cw-grey) transparent;}
 .fin-terms:focus-visible{outline:2px solid var(--cw-red); outline-offset:2px;}
-.fin-terms h5{font-size:var(--fs-ui); margin-bottom:6px;}
-.fin-terms .fin-sum{font-size:var(--fs-ui); line-height:1.55; color:var(--cw-black); padding-bottom:10px; margin-bottom:10px; border-bottom:1px solid var(--cw-border); max-width:68ch;}
+.fin-terms h5{font-size:var(--fs-ui); margin-bottom:2px;}
+.fin-terms .fin-hello{color:var(--cw-grey); margin-bottom:10px;}
+.fin-terms .fin-sum{font-size:var(--fs-ui); line-height:1.55; color:var(--cw-black); padding-bottom:12px; margin-bottom:12px; border-bottom:1px solid var(--cw-border); max-width:68ch;}
+.fin-terms .fin-sum ul{margin:6px 0 0; padding-left:18px;}
+.fin-terms .fin-sum li{margin-bottom:3px;}
+.fin-terms h6{font-size:var(--fs-caption); font-weight:700; color:var(--cw-grey); margin:0 0 6px;}
 .fin-terms li{max-width:72ch;}
 .fin-terms .fin-ver{color:var(--cw-grey);}
 .fin-terms ol{padding-left:18px;}
@@ -1292,7 +1296,9 @@ function finCtx(total,sc){
 function finTermsHTML(total,sc){
   const P=window.CW_PAYPLAN, o=finCtx(total,sc);
   return `<h5>Payment Plan Agreement</h5>
-    <p class="fin-sum"><b>In short.</b> ${P.summary(o)}</p>
+    <p class="fin-hello">Here is how paying over time works, in plain words.</p>
+    <div class="fin-sum"><b>The short version</b><ul>${P.highlights(o).map(h=>`<li>${h}</li>`).join("")}</ul></div>
+    <h6>The details</h6>
     <ol>${P.clauses(o).map(c=>`<li><b>${c[0]}.</b> ${c[1]}</li>`).join("")}</ol>
     <p class="fin-ver">Agreement version ${esc(o.version)}.</p>`;
 }
@@ -1449,7 +1455,7 @@ function addMailFallback(text){
   foot.appendChild(a);
 }
 function orderSuccess(mailed, award, id){
-  cart=[];saveCart();finPick=0;
+  const planMonths=finPick; cart=[];saveCart();finPick=0;
   document.getElementById("drawerBody").innerHTML=`
     <div class="success">
       <div class="check">&#10003;</div>
@@ -1458,6 +1464,7 @@ function orderSuccess(mailed, award, id){
         ?"Your email app opened with the order details. Press send to complete your order."
         :"Your order was sent to the City Wide team. You'll be contacted if anything needs clarification."}</p>
       ${id?`<p style="margin-top:10px;color:var(--cw-grey);font-size:var(--fs-ui);">Order reference <b>${esc(id)}</b>. A copy was emailed to you.</p>`:""}
+      ${planMonths&&!mailed?`<p style="margin-top:12px;font-size:var(--fs-ui);line-height:1.55;">You're set up for ${planMonths} monthly payments. Your signed Payment Plan Agreement and schedule are in your confirmation email, so keep it for your records. Didn't place this order? Reply to that email within 10 days.</p>`:""}
       ${award?`<p style="margin-top:12px"><b style="color:#067679">Your Vendor of the Month award of ${fmt(award.discount)} is applied.</b>${award.forfeited>0?` The unused ${fmt(award.forfeited)} does not carry over.`:""} Thank you for the work you do.</p>`:""}
     </div>`;
   document.getElementById("drawerFoot").innerHTML="";
