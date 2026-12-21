@@ -8,7 +8,7 @@
      home shows featured items side by side with no prices; this page is where the price
      shows. Regular price crossed out and sale price while CFG.SALE runs (sale.js), regular
      price alone after it ends. Add to Cart writes the same cw_cart the shop reads. -->
-<script src="config.js?v=20261221b"></script>
+<script src="config.js?v=20261221f"></script>
 <script src="sale.js?v=20261221b"></script>
 <script src="img/map.js?v=20261121"></script>
 <style>
@@ -249,8 +249,8 @@ function draw(){
   const ex=(IT.payback&&G.payback_examples)||null;
   const pay=ex?`<section aria-labelledby="h-pay">
       <h2 id="h-pay">How fast it pays for itself</h2>
-      <p class="sec-sub">This machine lets you say yes to four kinds of extra work.</p>
-      <ul class="services"><li>Floor scrubs</li><li>Restroom scrubs</li><li>Tile and grout scrubs</li><li>Bonnet cleaning on carpet</li></ul>
+      <p class="sec-sub">This machine lets you say yes to more kinds of extra work.</p>
+      <ul class="services">${(IT.services||[]).map(s=>`<li>${esc(s)}</li>`).join("")}</ul>
       <table class="pay">
         <thead><tr><th scope="col">If one scrub job pays you</th><th scope="col">The machine is paid off after</th></tr></thead>
         <tbody>${ex.map(v=>{const n=Math.ceil(now/v); return `<tr><td>${fmt(v).replace(/\.00$/,"")}</td><td>${n} ${n===1?"job":"jobs"}</td></tr>`;}).join("")}</tbody>
