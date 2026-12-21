@@ -8,7 +8,7 @@
 <!-- build 2026-10-02: orders post straight to the Team Portal backend (kind shop_order), which writes the Orders tab row first and emails second. Formspree retired. Region picker added at checkout. -->
 <!-- build 2026-12-10: Starter Chemical Order picker at the top of Warehouse Quick Order. Three buttons (EnvirOx, Betco, Betco no dispenser) from CFG.STARTER_ORDERS in config.js; each shows that starter order (one kit row on the catalog Sheet, contents in kit_items with the supplier item no.) with Add to Cart. -->
 <!-- build 2026-11-21: Vendor Hub overhaul. First view is Warehouse Quick Order, the category list and the feature row; products draw once a category is picked or a search is typed. Shared hub menu (../hub-nav.js). Phone cards are rows. Checkout labels tied to fields. Product photos served from img/ when a copy exists (img/map.js). Cart, checkout, award code and the shop_order post are unchanged. Page before this build is commit 5c90f24. -->
-<script src="config.js?v=20261221b"></script>
+<script src="config.js?v=20261221c"></script>
 <script src="coats.js?v=20261221b"></script>
 <script src="sale.js?v=20261221b"></script>
 <script src="img/map.js?v=20261121"></script>
@@ -1291,6 +1291,7 @@ function finTermsHTML(total,sc){
       <li><b>Late payment.</b> If a payment is not paid in full within ${F.due_days} days after it is due, the whole unpaid balance becomes due. City Wide may deduct it from any money it owes your company. The finance charge keeps running at the same rate on the unpaid balance until it is paid.</li>
       <li><b>Final price.</b> Prices on this site are estimates. If the confirmed total is different, City Wide sends you the new schedule before it places the order, and you can cancel then at no cost.</li>
       <li><b>The equipment.</b> The items are yours when they are delivered. They carry the maker's warranty only. A problem with an item does not pause the payments.</li>
+      <li><b>If we cannot deliver.</b> If City Wide cannot deliver an item, City Wide refunds everything you paid toward that item, including its finance charge, and takes it off the remaining payments.</li>
       <li><b>Your authority.</b> You confirm that you can sign for your company. Your company stays an independent business. Nothing here makes anyone an employee of City Wide.</li>
       <li><b>Law.</b> Nevada law applies to this agreement.</li>
     </ol>
