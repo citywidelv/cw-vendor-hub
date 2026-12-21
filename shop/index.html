@@ -1399,10 +1399,10 @@ async function submitOrder(){
       if(!fa.checked){err.textContent="Please check the box to agree to the Payment Plan Agreement, or pick One payment.";fa.focus();return;}
       if(fs.value.trim().length<3){err.textContent="Please type your full name to sign the Payment Plan Agreement.";fs.setAttribute("aria-invalid","true");fs.focus();return;}
       info.finance=finRecord(fs.value.trim());
-      // The backend files the notes with the order and puts them in the vendor's confirmation
-      // email, so the plan and the full signed agreement travel there too. That email is the
-      // vendor's copy of what they signed.
-      if(info.finance) info.notes=(info.notes?info.notes+"\n":"")+info.finance.text+"\n\n"+info.finance.agreement;
+      // The backend (ShopOrders.gs, Dec 21 2026 build) files the plan and the full signed
+      // agreement on their own Orders columns, stamps the server time, puts the FSM steps
+      // (charge the full price, add to the ACT) in the internal email, and puts the schedule
+      // and the agreement in the vendor's confirmation email. Notes stay the vendor's own.
     }
   }
   err.textContent="";

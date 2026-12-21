@@ -1,8 +1,7 @@
 /* City Wide Vendor Shop: Payment Plan Agreement text.
- * One source for the wording. The checkout (shop/index.html) renders it with the order's
- * numbers, and the PandaDoc "Exhibit A - Vendor Shop Payment Plan Terms" template carries the
- * same clauses with the numbers left to each order's schedule. Change the words here, then
- * bump CFG.FINANCE.version in config.js and update the PandaDoc template to match.
+ * One source for the wording. The checkout (shop/index.html) opens it when a vendor picks
+ * 3 or 6 monthly payments; the vendor checks the box and types a name to sign. No PandaDoc
+ * step (TJ, Dec 21 2026). Change the words here, then bump CFG.FINANCE.version in config.js.
  * Reviewed by Harrison, Dec 21 2026. No em dashes. Plain words a small business owner can follow.
  */
 (function(){
