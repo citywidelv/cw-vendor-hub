@@ -149,11 +149,11 @@ window.CW_CONFIG = {
   //   monthly_pct: finance charge, percent per month on the unpaid balance.
   //   version: printed on the order with the agreement the vendor accepted.
   FINANCE: {
-    live: false,
+    live: true,
     monthly_pct: 1.5,
     tiers: [ { min: 700, months: 3 }, { min: 1000, months: 6 } ],
     due_days: 30,
-    version: "2026-12-21",
+    version: "2026-12-21b",
   },
 
   // STARTER_ORDERS: the Starter Chemical Order buttons at the top of Warehouse Quick Order
