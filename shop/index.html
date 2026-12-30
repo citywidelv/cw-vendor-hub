@@ -221,6 +221,7 @@ main{max-width:1200px; margin:0 auto; padding:16px;}
 .paymethods label{display:flex; gap:8px; align-items:flex-start; border:1.5px solid var(--cw-border); border-radius:var(--r-ctl); padding:12px; font-size:var(--fs-ui); line-height:1.45; cursor:pointer;}
 .paymethods label.on{border-color:var(--cw-red); background:#FDF3F3;}
 .paymethods input{margin-top:3px;}
+.paymethods input[type=radio]{width:20px; height:20px; min-height:0; padding:0; flex:none; margin-top:0;}
 .paymethods b{display:block; font-size:var(--fs-ui);}
 .paymethods span{color:var(--cw-grey); font-size:var(--fs-caption);}
 .cc-note{background:var(--cw-light-grey); border:1px solid var(--cw-border); border-radius:var(--r-ctl); padding:12px; font-size:var(--fs-ui); line-height:1.55; margin-bottom:14px;}
@@ -401,6 +402,13 @@ a.chip{text-decoration:none;font-weight:700;border-color:var(--cw-black);}
 .card .price.saleprice{color:var(--cw-red); margin-bottom:4px;}
 .card .price.saleprice small{color:var(--cw-grey);}
 .saletag{display:inline-block; background:#FDF3F3; color:#A51D25; border:1px solid #F0C4C7; font-size:var(--fs-caption); font-weight:700; padding:3px 9px; border-radius:var(--r-ctl); line-height:1.4; margin-bottom:8px;}
+/* Recommended order (Dec 30 2026): the note above the cart when a vendor opens a list City Wide put together. */
+.rec{background:var(--cw-light-grey); border:1px solid var(--cw-border); border-radius:var(--r-ctl); padding:14px 16px; margin-bottom:8px; font-size:var(--fs-ui); line-height:1.55;}
+.rec h3{font-size:var(--fs-body); line-height:1.35; margin-bottom:4px;}
+.rec p{margin:0 0 6px;}
+.rec blockquote{margin:8px 0; padding:8px 12px; background:#fff; border:1px solid var(--cw-border); border-radius:var(--r-ctl); white-space:pre-wrap; overflow-wrap:anywhere;}
+.rec .rec-acts{display:flex; flex-wrap:wrap; gap:0 18px;}
+.rec .rec-acts button{background:none; border:none; color:var(--cw-red); font-size:var(--fs-ui); font-weight:700; text-decoration:underline; padding:0; min-height:44px;}
 .ci-was{color:var(--cw-grey); text-decoration:line-through; font-size:var(--fs-caption); display:block;}
 /* Featured equipment (CFG.FEATURE). Items side by side, no prices; a click opens the item page. */
 .feat{margin:8px 0 24px;}
@@ -678,6 +686,7 @@ async function load(){
   });
   cart = JSON.parse(localStorage.getItem("cw_cart")||"[]")
           .filter(c=>PRODUCTS.some(p=>p.id===c.id));
+  recBoot();
   // Deep link: shop/?cat=Uniforms opens the shop on that category (linked from the Exhibit A).
   try{
     const qc=new URLSearchParams(location.search).get("cat");
@@ -689,6 +698,7 @@ async function load(){
   buildChips(); render(); updateCartCount();
   // item.html sends the vendor back here with ?cart=open after Add to Cart.
   try{ if(new URLSearchParams(location.search).get("cart")==="open" && cart.length) openCart(); }catch(e){}
+  if(REC && recToken()) openCart();
 }
 
 // ---------- Filters ----------
@@ -1046,6 +1056,70 @@ function onSearch(){render();}
 document.getElementById("search").addEventListener("input",onSearch);
 function resetView(){activeCat="All";activeGroup=null;document.getElementById("search").value="";buildChips();render();window.scrollTo({top:0});}
 
+// ---------- Recommended order (Dec 30 2026) ----------
+// An FSM builds a list on the Ops Hub (cw-ops-desk/recommend-order.html) and the vendor gets a
+// link: shop/#order=<token>. The token is the list itself (base64url JSON), so nothing is stored
+// on a server and no price travels in it. Opening it puts the items in this cart, where the vendor
+// changes, removes or adds items, picks how to pay and submits like any other order.
+//   {v:1, i:[[id,qty,size,color],...], b:from, n:note, a:building, r:"lv"|"nnv", p:name, c:company, e:email}
+// REC is kept in localStorage (cw_rec) so a reload keeps the vendor's changes.
+let REC=null, recPay="";
+function recToken(){ const m=(location.hash||"").match(/^#order=([A-Za-z0-9_-]+)$/); return m?m[1]:""; }
+function recSave(){ try{ localStorage.setItem("cw_rec",JSON.stringify(REC)); }catch(e){} }
+function recDecode(t){
+  try{
+    const b=atob(t.replace(/-/g,"+").replace(/_/g,"/")), o=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));
+    if(!o||!Array.isArray(o.i)) return null;
+    const s=(v,n)=>String(v==null?"":v).trim().slice(0,n);
+    return {sig:t, by:s(o.b,60)||"City Wide", note:s(o.n,600), account:s(o.a,120), region:o.r==="nnv"?"Northern Nevada":o.r==="lv"?"Las Vegas":"",
+      name:s(o.p,80), company:s(o.c,120), email:s(o.e,120), missing:[], done:0,
+      lines:o.i.slice(0,60).filter(Array.isArray).map(x=>({id:s(x[0],40), qty:Math.max(1,Math.min(999,parseInt(x[1])||1)), size:s(x[2],20), color:s(x[3],40)}))};
+  }catch(e){ return null; }
+}
+const recSame=(c,l)=>c.id===l.id&&c.size===l.size&&(c.color||"")===l.color;
+// Drops anything the shop can't sell today and says so. The rest goes in the cart.
+function recApply(exact){
+  REC.missing=[];
+  const good=REC.lines.filter(l=>{
+    const p=PRODUCTS.find(x=>x.id===l.id);
+    const ok=p && !(p.fulfillment==="Warehouse"&&p.stock!==null&&p.stock<=0) && (p.sizes.length?p.sizes.includes(l.size):!l.size) && (p.colors.length?p.colors.includes(l.color):!l.color);
+    if(!ok) REC.missing.push(p?p.name:"An item the shop no longer carries");
+    return ok;
+  });
+  good.forEach(l=>{ const c=cart.find(x=>recSame(x,l)); if(c) c.qty=exact?l.qty:Math.max(c.qty,l.qty); else cart.push({id:l.id,size:l.size,color:l.color,qty:l.qty}); });
+  REC.lines=good; saveCart(); recSave();
+}
+function recBoot(){
+  let prev=null; try{ prev=JSON.parse(localStorage.getItem("cw_rec")||"null"); }catch(e){}
+  const t=recToken();
+  if(t && (!prev||prev.sig!==t)){ REC=recDecode(t); if(REC){ REC.extra=cart.length>0; recApply(false); return; } }
+  REC=(prev&&Array.isArray(prev.lines))?prev:null;
+}
+window.addEventListener("hashchange",()=>{ if(recToken()) location.reload(); });
+// On while at least one recommended item is still in the cart and the order has not been sent.
+function recOn(){ return !!(REC&&!REC.done&&REC.lines.some(l=>cart.some(c=>recSame(c,l)))); }
+function recEdited(){ return REC.lines.some(l=>!cart.some(c=>recSame(c,l)&&c.qty===l.qty)); }
+function recChanged(){ return cart.length!==REC.lines.length||recEdited(); }
+function recReset(){ REC.done=0; REC.extra=false; recApply(true); renderDrawer(); }
+function recNotes(n){ return recOn() ? [n,"Recommended order from "+REC.by+(recChanged()?", changed by the vendor":", no changes")].filter(Boolean).join(" | ") : n; }
+// What the vendor saved on this device wins, except the building, which belongs to this list.
+function recSaved(s){
+  if(!recOn()) return s;
+  return {...s, name:s.name||REC.name, company:s.company||REC.company, email:s.email||REC.email, region:s.region||REC.region, account:REC.account||s.account};
+}
+function submitLabel(){ return recOn()?"Approve and Submit Order":"Submit Order"; }
+function recHTML(){
+  if(!REC) return "";
+  if(REC.done) return (cart.length||!recToken())?"":`<div class="rec"><h3>You already sent this order</h3><p>It went to City Wide on ${new Date(REC.done).toLocaleDateString("en-US",{month:"long",day:"numeric"})}.</p><div class="rec-acts"><button type="button" onclick="recReset()">Order it again</button></div></div>`;
+  if(!recOn()) return (cart.length||!REC.lines.length)?(REC.missing.length&&recToken()?`<div class="rec"><p>The items on this list are not available right now. Reply to the email and City Wide can suggest something else.</p></div>`:""):`<div class="rec"><h3>Recommended by ${esc(REC.by)}</h3><p>You took everything off the list.</p><div class="rec-acts"><button type="button" onclick="recReset()">Put the list back</button></div></div>`;
+  return `<div class="rec"><h3>Recommended by ${esc(REC.by)}</h3>
+    ${REC.note?`<blockquote>${esc(REC.note)}</blockquote>`:""}
+    <p>This is a suggestion. Change the amounts, remove items or add more. Nothing is ordered until you approve it at checkout.</p>
+    ${REC.missing.length?`<p><b>Not available right now:</b> ${esc([...new Set(REC.missing)].join(", "))}.</p>`:""}
+    ${REC.extra?`<p>Items you already had in your cart are still here too.</p>`:""}
+    <div class="rec-acts"><button type="button" onclick="closeCart()">Add more items</button>${recEdited()?`<button type="button" onclick="recReset()">Go back to the original amounts</button>`:""}</div></div>`;
+}
+
 // ---------- Cart ----------
 function saveCart(){localStorage.setItem("cw_cart",JSON.stringify(cart));updateCartCount();}
 function updateCartCount(){
@@ -1098,11 +1172,11 @@ function renderDrawer(){
   const foot=document.getElementById("drawerFoot");
   document.getElementById("drawerTitle").textContent=checkoutMode?"Checkout":"Your Order";
   if(!cart.length){
-    body.innerHTML='<div class="empty">Your cart is empty.<br>Add items from the shop to get started.</div>';
+    body.innerHTML=recHTML()+'<div class="empty">Your cart is empty.<br>Add items from the shop to get started.</div>';
     foot.innerHTML=""; return;
   }
   if(!checkoutMode){
-    body.innerHTML=cartLines().map(l=>`
+    body.innerHTML=recHTML()+cartLines().map(l=>`
       <div class="ci">
         <img src="${esc(imgSrc(l.p))}" alt="" onerror="imgFail(this,'${l.p.id}')">
         <div>
@@ -1122,7 +1196,9 @@ function renderDrawer(){
     foot.innerHTML=totalsHTML()+`
       <button class="checkout-btn" onclick="checkoutMode=true;renderDrawer()">Continue to Checkout</button>`;
   } else {
-    const saved=JSON.parse(localStorage.getItem("cw_vendor")||"{}");
+    const saved=recSaved(JSON.parse(localStorage.getItem("cw_vendor")||"{}"));
+    // On a recommended order nothing is picked for the vendor: they choose how to pay.
+    const pay=recOn()?recPay:(saved.pay==="card"?"card":"deduct");
     body.innerHTML=`
       <button class="back-link" onclick="checkoutMode=false;renderDrawer()">&larr; Back to cart</button>
       <div class="form-grp"><label for="f-name">Your Name <span class="req">*</span></label><input id="f-name" value="${esc(saved.name||"")}"></div>
@@ -1141,28 +1217,28 @@ function renderDrawer(){
       <div class="notice"><b>Pricing Notice:</b> ${esc(CFG.PRICING_NOTICE||"")}</div>
       <div class="form-grp" role="group" aria-labelledby="pay-lab"><label id="pay-lab">How would you like to pay? <span class="req">*</span></label>
         <div class="paymethods">
-          <label id="pm-lab-deduct" class="${saved.pay==="card"?"":"on"}">
-            <input type="radio" name="paymethod" value="deduct" ${saved.pay==="card"?"":"checked"} onchange="setPay('deduct')">
+          <label id="pm-lab-deduct" class="${pay==="deduct"?"on":""}">
+            <input type="radio" name="paymethod" value="deduct" ${pay==="deduct"?"checked":""} onchange="setPay('deduct')">
             <span><b>Off my City Wide payment</b><span>Comes off your next monthly City Wide payment. Nothing else to do.</span></span>
           </label>
-          <label id="pm-lab-card" class="${saved.pay==="card"?"on":""}">
-            <input type="radio" name="paymethod" value="card" ${saved.pay==="card"?"checked":""} onchange="setPay('card')">
+          <label id="pm-lab-card" class="${pay==="card"?"on":""}">
+            <input type="radio" name="paymethod" value="card" ${pay==="card"?"checked":""} onchange="setPay('card')">
             <span><b>Credit card</b><span>Card on file, charged only when you approve.</span></span>
           </label>
         </div>
       </div>
-      <div class="cc-note" id="cc-note" style="display:${saved.pay==="card"?"block":"none"}">
+      <div class="cc-note" id="cc-note" style="display:${pay==="card"?"block":"none"}">
         <b>One-time setup.</b> Card orders need a signed authorization on file. It takes about two minutes and you only
         do it once. <a href="../card-authorization.html" target="_blank" rel="noopener">Open the card authorization form</a>,
         then come back and submit your order. Nothing is charged until we confirm your total and you approve it.
       </div>
-      <div id="finBox">${finHTML(saved.pay==="card"?"card":"deduct")}</div>
+      <div id="finBox">${finHTML(pay||"card")}</div>
       <div class="ack"><input type="checkbox" id="f-ack">
-        <label for="f-ack" id="f-ack-lab">I understand prices are estimates, and I authorize City Wide to take this order out of my next City Wide payment. <span class="req">*</span></label>
+        <label for="f-ack" id="f-ack-lab">${pay?"I understand prices are estimates, and I authorize City Wide to take this order out of my next City Wide payment.":"Pick how you would like to pay above first."} <span class="req">*</span></label>
       </div>
       <div id="f-err" role="alert" style="color:var(--cw-red);font-size:var(--fs-ui);font-weight:700;line-height:1.5;"></div>`;
     foot.innerHTML=totalsHTML()+`
-      <button class="checkout-btn" id="submitBtn" onclick="submitOrder()">Submit Order</button>`;
+      <button class="checkout-btn" id="submitBtn" onclick="submitOrder()">${submitLabel()}</button>`;
   }
 }
 
@@ -1214,7 +1290,7 @@ async function applyCoupon(){
 function removeCoupon(){ coupon=null; try{ sessionStorage.removeItem("cw_coupon"); }catch(e){} renderDrawer(); }
 function payMethod(){
   const el=document.querySelector('input[name="paymethod"]:checked');
-  return el ? el.value : "deduct";
+  return el ? el.value : (recOn() ? "" : "deduct");
 }
 // Dec 16 2026 (Robert): the account box was required but free text, so orders came in as
 // "All different accounts" and reached no FSM. Now the vendor says which kind of order it is.
@@ -1320,6 +1396,9 @@ function finRecord(name){
     agreement:CW_PAYPLAN.plain(finCtx(total,sc))};
 }
 function setPay(v){
+  // The agreement wording changes with the payment, so a recommended order asks for the check again.
+  if(recOn() && recPay!==v){ const k=document.getElementById("f-ack"); if(k) k.checked=false; }
+  recPay=v;
   { const b=document.getElementById("finBox"); if(b) b.innerHTML=finHTML(v); }
   const d=document.getElementById("pm-lab-deduct"), c=document.getElementById("pm-lab-card"),
         n=document.getElementById("cc-note"), l=document.getElementById("f-ack-lab");
@@ -1347,7 +1426,7 @@ function orderText(info, award){
     `Name: ${info.name}`, `Company: ${info.company}`, `Email: ${info.email}`,
     `Primary Account: ${info.account}`,
     info.region?`Region: ${info.region}`:null,
-    info.notes?`Notes: ${info.notes}`:null,
+    recNotes(info.notes)?`Notes: ${recNotes(info.notes)}`:null,
     ``, `ITEMS:`, ...lines, ``,
     award ? `Subtotal: ${fmt(cartTotal())}` : null,
     award ? `VENDOR OF THE MONTH AWARD (${award.code}, ${award.label}): -${fmt(award.discount)}${award.forfeited>0?` (unused ${fmt(award.forfeited)} forfeited, one-time code)`:""}` : null,
@@ -1365,7 +1444,7 @@ function placeOrder(info, award){
   const total=+(award?Math.max(0,cartTotal()-award.discount):cartTotal()).toFixed(2);
   const payload={
     kind:"shop_order",
-    vendor:info,
+    vendor:{...info, notes:recNotes(info.notes)},
     items:cartLines().map(l=>({id:l.id,sku:l.p.sku,supplier_sku:l.p.source==="Bennett"?(l.p.supplier_sku||""):"",name:l.p.name,size:l.size,color:l.color||"",logo:l.p.logo||"",spec:[l.orderSpec,(l.p.source!=="Bennett"&&l.p.supplier_sku)?"Staples "+l.p.supplier_sku:"",l.sale?"SALE price, regular "+fmt(l.reg):""].filter(Boolean).join(" / "),qty:l.qty,unit:l.unit,line:+l.line.toFixed(2),fulfillment:l.p.fulfillment||""})),
     subtotal:+cartTotal().toFixed(2),
     coupon:award?award.code:"", coupon_label:award?award.label:"", discount:award?award.discount:0,
@@ -1392,6 +1471,7 @@ async function submitOrder(){
   if(acct.error){err.textContent=acct.error; const fa=document.getElementById("f-account"); if(fa&&fa.offsetParent){fa.setAttribute("aria-invalid","true");fa.focus();} else {const r0=document.querySelector('input[name="acctmode"]'); if(r0) r0.focus();} return;}
   {const fa=document.getElementById("f-account"); if(fa) fa.removeAttribute("aria-invalid");}
   if(!info.region){err.textContent="Please select your region.";return;}
+  if(!info.pay){err.textContent="Please pick how you would like to pay.";document.querySelector('input[name="paymethod"]').focus();return;}
   if(!document.getElementById("f-ack").checked){err.textContent="Please check the acknowledgment box to submit.";return;}
   if(finPick && info.pay!=="card"){
     const fa=document.getElementById("f-finack"), fs=document.getElementById("f-finsig");
@@ -1424,7 +1504,7 @@ async function submitOrder(){
         // drop the dead code; the form re-renders, so put back what was typed
         removeCoupon();
         document.getElementById("f-notes").value=info.notes; document.getElementById("f-ack").checked=true;
-      } else { btn.disabled=false;btn.textContent="Submit Order"; }
+      } else { btn.disabled=false;btn.textContent=submitLabel(); }
       document.getElementById("f-err").textContent=msg;
       return;
     }
@@ -1439,7 +1519,7 @@ async function submitOrder(){
   }
   // The row did not land, so nothing was submitted. Hand the award code back and offer email.
   if(award){ try{ await couponPost({kind:"rec_coupon_release", code:award.code, token:award.token}); }catch(x){} award=null; }
-  btn.disabled=false;btn.textContent="Submit Order";
+  btn.disabled=false;btn.textContent=submitLabel();
   err.textContent=((r&&r.error)?r.error+" ":"Could not reach the order service. ")+"Your order was not submitted. Check your connection and try again, or use the email option below."+(coupon?" Your award code was not used and is still good.":"");
   addMailFallback(orderText(info, null));
 }
@@ -1455,6 +1535,8 @@ function addMailFallback(text){
   foot.appendChild(a);
 }
 function orderSuccess(mailed, award, id){
+  if(recOn()){ REC.done=Date.now(); recSave(); }
+  recPay="";
   const planMonths=finPick; cart=[];saveCart();finPick=0;
   document.getElementById("drawerBody").innerHTML=`
     <div class="success">
