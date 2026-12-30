@@ -142,6 +142,52 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),
 .hero .btn-ghost,.hero2 .btn-ghost,.sup-hero .btn-ghost,.ca-hero .btn-ghost,.guide-hero .btn-ghost,.inv-hero .btn-ghost,.ev-hero .btn-ghost,.nom-hero .btn-ghost,.opps-hero .btn-ghost,.r-hero .btn-ghost,.hero .btn-pdf,.hero2 .btn-pdf,.sup-hero .btn-pdf,.ca-hero .btn-pdf,.guide-hero .btn-pdf,.inv-hero .btn-pdf,.ev-hero .btn-pdf,.nom-hero .btn-pdf,.opps-hero .btn-pdf,.r-hero .btn-pdf{background:#fff!important;color:#2D2A26!important;border:1px solid #BDBBB8!important}
 .hero .live,.hero2 .live,.sup-hero .live,.ca-hero .live,.guide-hero .live,.inv-hero .live,.ev-hero .live,.nom-hero .live,.opps-hero .live,.r-hero .live{color:#2D2A26!important;background:#F5F5F5!important;border:1px solid #BDBBB8!important}
 @media(max-width:700px){.hero,.hero2,.sup-hero,.ca-hero,.guide-hero,.inv-hero,.ev-hero,.nom-hero,.opps-hero,.r-hero{padding-top:16px!important;padding-bottom:16px!important}.hero h1,.hero2 h1,.sup-hero h1,.ca-hero h1,.guide-hero h1,.inv-hero h1,.ev-hero h1,.nom-hero h1,.opps-hero h1,.r-hero h1{font-size:21px!important}}
+/* 2026-12-30 Snow report, second pass: arrive and leave check-ins, photos, saved drafts. */
+h3{font-size:15px;margin:24px 0 0}h3.first{margin-top:0}h3+.hint{margin:0 0 12px}
+label.f,legend.f{font-size:13px}
+fieldset{border:0;min-width:0}legend.f{display:block;font-weight:700;margin:0 0 8px}legend .req,h3 .req{color:var(--red)}
+.opt{font-weight:400;color:var(--grey)}
+.hint,.check-item .rs{font-size:13px}
+.check-item{align-items:center;min-height:52px}
+.check-item input{margin-top:0;width:22px;height:22px;flex:none;accent-color:#2D2A26}
+.check-item .rt{font-size:15px}
+.certbox{cursor:pointer}.certbox input{width:22px;height:22px;margin-top:0;accent-color:#2D2A26}
+textarea.short{min-height:60px}
+input::placeholder,textarea::placeholder{color:#737478;opacity:1}
+input:not([type=checkbox]),select,textarea{border-color:#8D8E91!important}
+[aria-invalid=true]{border-color:var(--red)!important;box-shadow:0 0 0 1px var(--red)}
+.ferr{font-size:13px;font-weight:700;color:var(--red-dark);margin-top:4px}
+.rulebox{background:#fff;border:1px solid var(--border);border-radius:11px;margin:0 0 16px}
+.rulebox b.title{font-size:15px;color:var(--black)}
+.rulebox summary{cursor:pointer;font-weight:700;padding:12px 0 0;min-height:32px}
+.stamp{margin:20px 0 8px;padding:16px;border:1px solid #BDBBB8;border-radius:11px;background:var(--light)}
+.stamp.ok{background:#EAF6F6;border-color:#4F8F92}
+.geo-btn{width:100%;justify-content:center;min-height:52px;font-size:15px}
+.stamp.ok .geo-btn{background:#fff;color:var(--black);border:1px solid #8D8E91}
+.st{font-size:13px;margin-top:8px}.st.bad{color:var(--red-dark);font-weight:700}.st.ok{font-weight:700}
+.btn2{font-family:inherit;font-size:15px;font-weight:700;background:#fff;color:var(--black);border:1px solid #8D8E91;border-radius:6px;padding:12px 20px;min-height:48px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+@media(hover:hover){.btn2:hover{border-color:#2D2A26;background:var(--light)}.geo-btn:hover,#send:hover{background:#454039}.stamp.ok .geo-btn:hover{background:var(--light)}}
+.btn2:active,.geo-btn:active,#send:active{transform:translateY(1px)}
+.btn2.need{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.geo-btn[disabled]{opacity:.6;cursor:wait}
+.thumbs{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}.thumbs:empty{display:none}
+.thumb{position:relative;width:96px;height:96px;border-radius:6px;overflow:hidden;border:1px solid var(--border);background:var(--light)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb button{position:absolute;top:0;right:0;width:44px;height:44px;border:0;background:none;cursor:pointer;display:flex;align-items:flex-start;justify-content:flex-end;padding:4px}
+.thumb button span{width:24px;height:24px;border-radius:50%;background:#2D2A26;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px}
+.resume{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff;border:1px solid #BDBBB8;border-radius:11px;padding:16px 20px;margin-bottom:16px;font-size:13px}
+.btn2[hidden],.geo-btn[hidden],.redo[hidden],.resume[hidden],#done[hidden],#askWrap[hidden],#missWrap[hidden]{display:none!important}
+.submitbar{margin:20px 0 8px}#err{flex:1 1 240px;color:var(--red-dark)}
+.saved{margin-bottom:32px}
+.donewrap{padding-top:0}#done{display:block;border-top:1px solid var(--border);outline:0}
+#done .chk{background:#2D2A26}#done p{max-width:46ch;margin:0 auto;font-size:15px}#done .woid{margin:16px 0}#done .btn2{margin-top:20px}
+.vh{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;overflow:hidden;clip-path:inset(50%);padding:0!important;border:0!important}
+.gcw{margin-left:auto;font-style:italic;font-weight:700}.foot a{color:#2D2A26;font-weight:700}
+@media(min-width:621px){.nums>div,.grid2>div{display:flex;flex-direction:column}.grid2>div>label.f{flex:0 0 auto}.geo-btn{width:auto}.nums{align-items:start}}
+@media(max-width:620px){.wrap{padding:16px 12px}.card{padding:20px 16px}.cam,#send{width:100%}.gcw{margin-left:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+#desc{min-height:104px}
+.redo{font-family:inherit;font-size:13px;font-weight:700;background:none;border:0;color:var(--black);text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0;cursor:pointer}
 </style>
 <link rel="stylesheet" href="https://citywidelv.github.io/cw-base.css">
 </head>
@@ -162,275 +208,411 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),
 <section class="hero">
 <div class="in">
 <h1>Snow &amp; Ice Service Report</h1>
-<p>Fill this out at the site, before you leave, for every snow visit. City Wide calculates
-your pay from this report: truck time while the truck is actually plowing or spreading,
-shovel labor per person while they are actually shoveling, and ice melt per bag used.</p>
+<p>One report for every snow visit. Open it when you arrive, finish it before you leave. It sets your
+pay, and it is your proof you were there if a customer questions the visit.</p>
 </div>
 </section>
 
 <main class="wrap" id="formzone">
 
+<div class="resume" id="resume" hidden role="status">
+<p><b>Your unfinished report is back.</b> <span id="resumeWhat"></span> Keep going where you left off.</p>
+<button type="button" class="btn2" id="startOver">Start over</button>
+</div>
+
 <div class="rulebox">
-<b class="title">Read this first: how you get paid</b>
-The truck is paid per hour only while it is actually plowing or spreading. A parked or
-idling truck is not paid. Shovel labor is paid per person, per hour, only while that person
-is actually shoveling. Anyone riding in or sitting in the truck is not paid. Never bill a
-person and the truck for the same block of time.
+<b class="title">How you get paid</b>
+The truck is paid per hour only while it is actually plowing or spreading. Shovel labor is paid
+per person, per hour, only while that person is actually shoveling. Parked trucks and riding time
+are not paid. Never bill a person and the truck for the same block of time.
+<details>
+<summary>See an example and the overbilling rule</summary>
 <ul>
 <li>Example: three crew arrive in one truck. The truck plows 1 hour, then parks while two
 crew shovel 1 hour. Correct report: 1 truck hour, 2 shovel hours. Nothing else.</li>
 <li>Overbilling the truck while it sits, crew while they ride, or ice melt you did not use
 will be docked from your pay. Repeat violations can end your agreement.</li>
 </ul>
+</details>
 </div>
 
-<div class="card">
-<h2><span class="num">1</span>Who is submitting this report?</h2>
+<section class="card" aria-labelledby="h1">
+<h2 id="h1"><span class="num">1</span>Who is reporting</h2>
 <div class="grid2">
-<div>
-<label class="f">Your company name <span class="req">*</span></label>
-<input type="text" id="company" placeholder="Your crew or company name">
+<div><label class="f" for="company">Your company name <span class="req">*</span></label>
+<input type="text" id="company" autocomplete="organization"></div>
+<div><label class="f" for="name">Crew lead on site <span class="req">*</span></label>
+<input type="text" id="name" autocomplete="name" placeholder="First and last name"></div>
+<div><label class="f" for="email">Email <span class="req">*</span></label>
+<input type="email" id="email" autocomplete="email" placeholder="you@example.com"></div>
+<div><label class="f" for="phone">Phone <span class="req">*</span></label>
+<input type="tel" id="phone" autocomplete="tel" placeholder="(775) 555-0100"></div>
 </div>
-<div>
-<label class="f">Crew lead on site <span class="req">*</span></label>
-<input type="text" id="name" autocomplete="name" placeholder="First and last name">
-</div>
-<div>
-<label class="f">Email <span class="req">*</span></label>
-<input type="email" id="email" autocomplete="email" placeholder="you@example.com">
-</div>
-<div>
-<label class="f">Phone <span class="req">*</span></label>
-<input type="tel" id="phone" autocomplete="tel" placeholder="(775) 555-0100">
-</div>
-</div>
+<p class="hint">This phone remembers these for your next report.</p>
+</section>
+
+<section class="card" aria-labelledby="h2">
+<h2 id="h2"><span class="num">2</span>When you arrive</h2>
+<label class="f" for="property">Property or business name <span class="req">*</span></label>
+<input type="text" id="property">
+<label class="f" for="address">Full address <span class="req">*</span></label>
+<input type="text" id="address" autocomplete="off" placeholder="Street, city, state, zip">
+<p class="hint">One report per address. Three addresses tonight means three reports.</p>
+
+<div class="stamp" id="inBox">
+<button type="button" class="geo-btn" id="inBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Check in at this site</span></button>
+<p class="st" id="inSt" role="status">Tap when you get here, before you start. It saves the time and your location.</p>
+<button type="button" class="redo" id="inRedo" hidden>Wrong place or time? Check in again</button>
 </div>
 
-<div class="card">
-<h2><span class="num">2</span>Where did you service?</h2>
-<label class="f">Property or business name <span class="req">*</span></label>
-<input type="text" id="property" placeholder="Business or building name">
-<label class="f">Full address of this report <span class="req">*</span></label>
-<input type="text" id="address" placeholder="Street, city, state, zip">
-<div class="hint">One report per address. If you serviced three addresses tonight, submit three reports.</div>
-<label class="f">Confirm your location <span class="req">*</span></label>
-<button type="button" class="geo-btn" id="geoBtn">
-<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
-Capture my GPS location
-</button>
-<div id="geoStatus">Location not captured yet. Tap the button while you are at the site.</div>
-<div class="hint">Snow reports are location verified. By capturing your location you consent to
-City Wide recording the GPS coordinates and time of this submission to verify service. Reports
-without a location are flagged for review and can hold up payment.</div>
-</div>
-
-<div class="card">
-<h2><span class="num">3</span>When were you on site?</h2>
 <div class="grid2">
-<div>
-<label class="f">Date of service <span class="req">*</span></label>
-<input type="date" id="dateOfWork">
+<div><label class="f" for="dateOfWork">Date you arrived <span class="req">*</span></label>
+<input type="date" id="dateOfWork"></div>
+<div><label class="f" for="arrive">Time you arrived <span class="req">*</span></label>
+<input type="time" id="arrive"></div>
+<div><label class="f" for="depth">Snow on the ground when you arrived <span class="req">*</span></label>
+<select id="depth"><option value="">Pick one</option><option>Ice only, no snow</option><option>Under 1 inch</option><option>1 to 2 inches</option><option>2 to 4 inches</option><option>More than 4 inches</option></select></div>
+<div><label class="f" for="reason">Why did you go? <span class="req">*</span></label>
+<select id="reason"><option value="">Pick one</option><option>Snow reached 1 inch</option><option>City Wide asked us to go</option><option>The customer asked us to go</option><option>Return visit for ice or refreeze</option></select></div>
 </div>
-<div>
-<label class="f">Total crew on site, including driver <span class="req">*</span></label>
-<input type="number" id="headcount" min="1" step="1" value="1">
-</div>
-<div>
-<label class="f">Time you arrived <span class="req">*</span></label>
-<input type="time" id="arrive">
-</div>
-<div>
-<label class="f">Time you left <span class="req">*</span></label>
-<input type="time" id="depart">
-</div>
-</div>
+<div id="askWrap" hidden>
+<label class="f" for="askedBy">Who asked for this visit? <span class="req">*</span></label>
+<input type="text" id="askedBy" autocomplete="off" placeholder="Name, and how they asked (call, text, email)">
+<p class="hint">Automatic visits start at 1 inch of snow. For anything less, City Wide needs the name of the person who asked.</p>
 </div>
 
-<div class="card">
-<h2><span class="num">4</span>What did you actually do?</h2>
-<label class="f">Work performed <span class="req">*</span> <span style="font-weight:400;color:var(--grey)">(check all that apply)</span></label>
+<h3>Photos before you start <span class="req">*</span></h3>
+<p class="hint">Show the walkways, the entrance or the lot. Get the building or its sign in one of them. Up to 4.</p>
+<input type="file" id="beforeFile" accept="image/*" multiple class="vh" tabindex="-1" aria-hidden="true">
+<button type="button" class="btn2 cam" id="beforeBtn"><i class="ic-camera" aria-hidden="true"></i> <span>Add before photos</span></button>
+<div class="thumbs" id="beforeThumbs"></div>
+</section>
+
+<section class="card" aria-labelledby="h3">
+<h2 id="h3"><span class="num">3</span>What you did</h2>
+<fieldset><legend class="f">Work performed <span class="req">*</span> <span class="opt">(check all that apply)</span></legend>
 <label class="check-item"><input type="checkbox" name="work" value="Truck plowing"><span><span class="rt">Truck plowing</span><br><span class="rs">Lots, drive lanes, accessible routes</span></span></label>
-<label class="check-item"><input type="checkbox" name="work" value="Truck spreading ice melt"><span><span class="rt">Truck spreading ice melt</span></span></label>
+<label class="check-item"><input type="checkbox" name="work" value="Truck spreading ice melt"><span class="rt">Truck spreading ice melt</span></label>
 <label class="check-item"><input type="checkbox" name="work" value="Hand shoveling"><span><span class="rt">Hand shoveling</span><br><span class="rs">Walkways, ramps, entrances</span></span></label>
-<label class="check-item"><input type="checkbox" name="work" value="Hand spreading ice melt"><span><span class="rt">Hand spreading ice melt</span></span></label>
-<label class="f">Describe exactly what was done <span class="req">*</span></label>
-<textarea id="desc" placeholder="What did you clear, where did you pile the snow, anything ops should know?"></textarea>
-</div>
+<label class="check-item"><input type="checkbox" name="work" value="Hand spreading ice melt"><span class="rt">Hand spreading ice melt</span></label>
+</fieldset>
+<label class="f" for="desc">Which areas did you clear or treat? <span class="req">*</span></label>
+<textarea id="desc" placeholder="Example: front entrance, both ramps, north sidewalk. Snow piled at the east end of the lot."></textarea>
 
-<div class="card">
-<h2><span class="num">5</span>Billable time, by the actual-use rules</h2>
-<label class="f">Hours the truck was actually plowing or spreading <span class="req">*</span></label>
-<input type="number" id="truckHours" min="0" step="0.25" placeholder="Example: 1.5">
-<div class="hint">Only time the truck was working. Parked, idling, or waiting time does not count. Enter 0 if no truck worked this site.</div>
+<div class="grid2 nums">
+<div><label class="f" for="headcount">Total crew on site, including driver <span class="req">*</span></label>
+<input type="number" id="headcount" min="1" step="1" inputmode="numeric"></div>
+<div><label class="f" for="truckHours">Hours the truck was plowing or spreading <span class="req">*</span></label>
+<input type="number" id="truckHours" min="0" step="0.25" inputmode="decimal" placeholder="0 if no truck worked"></div>
+<div><label class="f" for="shovelers">How many people shoveled? <span class="req">*</span></label>
+<input type="number" id="shovelers" min="0" step="1" inputmode="numeric" placeholder="0 if nobody"></div>
+<div><label class="f" for="shovelHours">Total shovel hours, all people added up <span class="req">*</span></label>
+<input type="number" id="shovelHours" min="0" step="0.25" inputmode="decimal" placeholder="2 people, 1 hour each = 2">
+<p class="hint">Hand spreading ice melt counts here too.</p></div>
+<div><label class="f" for="bags">Bags of ice melt used, 50 lb. <span class="req">*</span></label>
+<input type="number" id="bags" min="0" step="0.25" inputmode="decimal" placeholder="0 if none">
+<p class="hint">Only what you spread at this address on this visit.</p></div>
+</div>
+</section>
+
+<section class="card" aria-labelledby="h4">
+<h2 id="h4"><span class="num">4</span>Before you leave</h2>
+<h3 class="first">Photos of the finished work <span class="req">*</span></h3>
+<p class="hint">Same spots as your before photos. Up to 6.</p>
+<input type="file" id="afterFile" accept="image/*" multiple class="vh" tabindex="-1" aria-hidden="true">
+<button type="button" class="btn2 cam" id="afterBtn"><i class="ic-camera" aria-hidden="true"></i> <span>Add after photos</span></button>
+<div class="thumbs" id="afterThumbs"></div>
+
+<div class="stamp" id="outBox">
+<button type="button" class="geo-btn" id="outBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Check out of this site</span></button>
+<p class="st" id="outSt" role="status">Tap when the work is done and you are still here.</p>
+<button type="button" class="redo" id="outRedo" hidden>Wrong place or time? Check out again</button>
+</div>
 <div class="grid2">
-<div>
-<label class="f">How many people shoveled? <span class="req">*</span></label>
-<input type="number" id="shovelers" min="0" step="1" value="0">
+<div><label class="f" for="depart">Time you left <span class="req">*</span></label>
+<input type="time" id="depart"></div>
+<div><label class="f" for="contact">Anyone you spoke with there <span class="opt">(optional)</span></label>
+<input type="text" id="contact" autocomplete="off" placeholder="Name, or nobody there"></div>
 </div>
-<div>
-<label class="f">Total shovel labor hours, all people combined <span class="req">*</span></label>
-<input type="number" id="shovelHours" min="0" step="0.25" placeholder="Example: 2">
-<div class="hint">Count only time actually shoveling or hand spreading. Riding or sitting in the truck never counts. Enter 0 if nobody shoveled.</div>
+<label class="f" for="notes">Notes for City Wide <span class="opt">(optional)</span></label>
+<textarea id="notes" class="short" placeholder="Access problems, refreeze risk, damage you noticed"></textarea>
+<div id="missWrap" hidden>
+<label class="f" for="missing"><span id="missLabel">Something is missing. Why?</span> <span class="req">*</span></label>
+<input type="text" id="missing" autocomplete="off" placeholder="Example: phone died, sent from home">
+<p class="hint">You can still send it. City Wide will check these with you before paying the visit.</p>
 </div>
-</div>
-</div>
+</section>
 
-<div class="card">
-<h2><span class="num">6</span>Ice melt used at this address</h2>
-<label class="f">Bags of ice melt actually used (50 lb. bags) <span class="req">*</span></label>
-<input type="number" id="bags" min="0" step="0.5" placeholder="Example: 3">
-<div class="hint">Only what you spread at this address on this visit. Enter 0 if none.</div>
-</div>
-
-<div class="card">
-<h2><span class="num">7</span>Anything else?</h2>
-<label class="f">Notes for the operations team</label>
-<textarea id="notes" style="min-height:60px" placeholder="Access issues, refreeze risk, damage you noticed, anything else"></textarea>
-</div>
-
-<div class="certbox">
+<label class="certbox" for="cert">
 <input type="checkbox" id="cert">
 <span><b>I certify this report is true and complete.</b> I understand City Wide pays from this
 report, that a parked truck and crew riding in the truck are not payable time, and that
-inaccurate or inflated reporting will be docked from payment and can end my agreement.</span>
-</div>
+inaccurate or inflated reporting will be docked from payment and can end my agreement. I agree to
+City Wide recording the location, time and photos in this report to verify service.</span>
+</label>
 
-<input type="text" name="website" id="website" class="hp" tabindex="-1" autocomplete="off">
+<div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input type="text" name="website" id="website" tabindex="-1" autocomplete="off"></div>
 
 <div class="submitbar">
-<button id="send">Submit Snow Report</button>
-<span id="err"></span>
+<button type="button" id="send">Send snow report</button>
+<span id="err" role="alert"></span>
 </div>
+<p class="hint saved" id="saved">Your report saves on this phone as you go, even without signal.</p>
 </main>
 
-<div class="wrap" style="padding-top:0">
-<div id="done">
-<div class="chk"><i class=ic-check></i></div>
-<h2>Snow report submitted</h2>
-<p>The operations team has your times, crew count, truck hours, and ice melt. Keep this number if you need to follow up.</p>
-<div class="woid" id="woid"></div><br>
-<a href="snow-report.html">Submit a report for another address</a>
+<div class="wrap donewrap">
+<div id="done" tabindex="-1" hidden>
+<div class="chk"><i class="ic-check" aria-hidden="true"></i></div>
+<h2>Snow report received</h2>
+<p id="doneWhat"></p>
+<div class="woid" id="woid"></div>
+<p>Put this number on your invoice for the visit. A screenshot of this page is your copy.</p>
+<button type="button" class="btn2" id="again">Report another address</button>
 </div>
 </div>
 
 <footer class="foot"><div class="fin">
 <b>City Wide Facility Solutions</b> &middot; Northern Nevada &middot;
-Questions? Call the service line at (775) 453-4718. <span style="margin-left:auto;font-style:italic;font-weight:700">GoCityWide.com</span>
+<span>Questions? Call the service line at <a href="tel:+17754534718">(775) 453-4718</a>.</span> <span class="gcw">GoCityWide.com</span>
 </div></footer>
 
 <script>
 "use strict";
 var WEBHOOK="https://script.google.com/macros/s/AKfycbyD91q07tfClt0QHxUtBjgZ-4ILTdCFi4QZJkuniLlS4NptqWtSL6zB21OiisYWfvcdrw/exec";
+var WHO=["company","name","email","phone"];
+var FIELDS=WHO.concat(["property","address","dateOfWork","arrive","depth","reason","askedBy","desc","headcount","truckHours","shovelers","shovelHours","bags","depart","contact","notes","missing"]);
+var state=fresh();
+function $(id){return document.getElementById(id);}
+function val(id){return $(id).value.trim();}
+function pad(n){return ("0"+n).slice(-2);}
+function fresh(){return {id:"r"+Date.now().toString(36)+Math.random().toString(36).slice(2,10),before:[],after:[],inn:null,out:null};}
+function ymd(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+function hm(d){return pad(d.getHours())+":"+pad(d.getMinutes());}
+function clock(iso){return new Date(iso).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});}
+function minsOf(t){var p=t.split(":");return parseInt(p[0],10)*60+parseInt(p[1],10);}
 
-var geo=null;
-
-
-// default date to today
-(function(){
-var d=new Date();
-var mm=("0"+(d.getMonth()+1)).slice(-2),dd=("0"+d.getDate()).slice(-2);
-document.getElementById("dateOfWork").value=d.getFullYear()+"-"+mm+"-"+dd;
-})();
-
-// checkbox highlight
-document.querySelectorAll(".check-item input").forEach(function(c){
-c.addEventListener("change",function(){
-c.closest(".check-item").classList.toggle("on",c.checked);
-});
-});
-
-// GPS capture
-document.getElementById("geoBtn").addEventListener("click",function(){
-var st=document.getElementById("geoStatus"),btn=document.getElementById("geoBtn");
-if(!navigator.geolocation){st.textContent="This device does not support location. Submit anyway; ops will follow up.";st.className="bad";return;}
-st.textContent="Getting your location...";st.className="";
-navigator.geolocation.getCurrentPosition(function(p){
-geo={lat:p.coords.latitude,lng:p.coords.longitude,accuracy_m:Math.round(p.coords.accuracy)};
-st.textContent="Location captured: "+geo.lat.toFixed(5)+", "+geo.lng.toFixed(5)+" (within about "+geo.accuracy_m+" m)";
-st.className="ok";btn.classList.add("ok");
-},function(){
-st.textContent="Could not get your location. Check that location is allowed for your browser and try again.";
-st.className="bad";
-},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
-});
-
-document.getElementById("send").addEventListener("click",function(){
-var err=document.getElementById("err");err.textContent="";
-function val(id){return document.getElementById(id).value.trim();}
-var company=val("company"),name=val("name"),email=val("email"),phone=val("phone"),
-property=val("property"),address=val("address"),dateOfWork=val("dateOfWork"),
-arrive=val("arrive"),depart=val("depart"),desc=val("desc"),
-headcount=val("headcount"),truckHours=val("truckHours"),
-shovelers=val("shovelers"),shovelHours=val("shovelHours"),bags=val("bags");
-if(!company){err.textContent="Add your company name.";return;}
-if(!name){err.textContent="Add the crew lead's name.";return;}
-if(!email||email.indexOf("@")<1){err.textContent="Add a valid email.";return;}
-if(!phone){err.textContent="Add a phone number.";return;}
-if(!property){err.textContent="Enter the property name.";return;}
-if(!address){err.textContent="Enter the service address.";return;}
-if(!geo){err.textContent="Capture your GPS location at the site before submitting.";return;}
-if(!dateOfWork){err.textContent="Add the date of service.";return;}
-if(!arrive||!depart){err.textContent="Add your arrival and departure times.";return;}
-if(!headcount||parseInt(headcount,10)<1){err.textContent="Add the crew headcount.";return;}
-var works=Array.prototype.map.call(document.querySelectorAll('input[name="work"]:checked'),function(c){return c.value;});
-if(!works.length){err.textContent="Check at least one type of work performed.";return;}
-if(!desc){err.textContent="Describe exactly what was done.";return;}
-if(truckHours===""){err.textContent="Add truck hours. Enter 0 if no truck worked.";return;}
-if(shovelers===""){err.textContent="Add how many people shoveled. Enter 0 if none.";return;}
-if(shovelHours===""){err.textContent="Add total shovel hours. Enter 0 if none.";return;}
-if(bags===""){err.textContent="Add bags of ice melt used. Enter 0 if none.";return;}
-var tH=parseFloat(truckHours)||0,sH=parseFloat(shovelHours)||0,
-sN=parseInt(shovelers,10)||0,hc=parseInt(headcount,10)||1;
-if(tH<=0&&sH<=0){err.textContent="Truck hours and shovel hours are both 0. At least one must be above 0 to bill a visit.";return;}
-if(sH>0&&sN<1){err.textContent="You entered shovel hours but 0 people shoveling. Fix one of them.";return;}
-if(sN>hc){err.textContent="More people shoveling than total crew on site. Fix the counts.";return;}
-// on-site window sanity check (overnight shifts roll past midnight)
-var am=arrive.split(":"),dm=depart.split(":");
-var mins=(parseInt(dm[0],10)*60+parseInt(dm[1],10))-(parseInt(am[0],10)*60+parseInt(am[1],10));
-if(mins<0)mins+=1440;
-var onsiteH=mins/60;
-if(onsiteH>0&&tH>onsiteH+0.01){err.textContent="Truck hours are more than your total time on site. Fix the times.";return;}
-if(onsiteH>0&&sH>(onsiteH*sN)+0.01){err.textContent="Shovel hours are more than the people shoveling could have worked in your on-site window. Fix the numbers.";return;}
-if(!document.getElementById("cert").checked){err.textContent="Check the certification box to submit.";return;}
-var payload={
-kind:"snow_report",
-website:document.getElementById("website").value,
-company:company, name:name, email:email, phone:phone,
-property_name:property, address:address,
-date_of_service:dateOfWork, arrive_time:arrive, depart_time:depart,
-onsite_hours:Math.round(onsiteH*100)/100,
-headcount:headcount,
-work_performed:works.join("; "),
-description:desc,
-truck_hours:truckHours,
-shovelers:shovelers,
-shovel_hours:shovelHours,
-ice_melt_bags:bags,
-notes:val("notes"),
-geo_lat:geo?geo.lat:"", geo_lng:geo?geo.lng:"", geo_accuracy_m:geo?geo.accuracy_m:"",
-maps_link:geo?("https://maps.google.com/?q="+geo.lat+","+geo.lng):"",
-certified:"Yes"
-};
-var btn=document.getElementById("send");
-btn.disabled=true;btn.textContent="Submitting...";
-fetch(WEBHOOK,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)})
-.then(function(r){return r.json();})
-.then(function(j){
-btn.disabled=false;btn.textContent="Submit Snow Report";
-if(j&&j.ok){
-document.getElementById("formzone").style.display="none";
-document.getElementById("done").style.display="block";
-document.getElementById("woid").textContent=j.report_id||"Received";
-window.scrollTo({top:0,behavior:"smooth"});
-}else{
-err.textContent=(j&&j.error)?j.error:"Could not submit. Check the fields and try again.";
+/* ---------- Draft: everything is kept on this phone until the report is received ---------- */
+var DB=null,saveTimer=null;
+function db(){return DB||(DB=new Promise(function(ok,no){
+  if(!window.indexedDB)return no(new Error("no storage"));
+  var r=indexedDB.open("cw-snow",1);
+  r.onupgradeneeded=function(){r.result.createObjectStore("d");};
+  r.onsuccess=function(){ok(r.result);};r.onerror=function(){no(r.error);};
+}));}
+function store(mode,fn){return db().then(function(d){return new Promise(function(ok,no){
+  var t=d.transaction("d",mode),q=fn(t.objectStore("d"));
+  t.oncomplete=function(){ok(q.result);};t.onerror=t.onabort=function(){no(t.error);};
+});});}
+function snapshot(){var f={};FIELDS.forEach(function(i){f[i]=$(i).value;});
+  return {id:state.id,before:state.before,after:state.after,inn:state.inn,out:state.out,f:f,work:works(),at:Date.now()};}
+function saveNow(){clearTimeout(saveTimer);saveTimer=null;
+  var who={};WHO.forEach(function(i){who[i]=$(i).value;});
+  try{localStorage.setItem("cwSnowWho",JSON.stringify(who));}catch(e){}
+  return store("readwrite",function(s){return s.put(snapshot(),"draft");}).catch(function(){
+    $("saved").textContent="This phone will not save drafts. Keep this page open until you send the report.";});}
+function saveSoon(){clearTimeout(saveTimer);saveTimer=setTimeout(saveNow,400);}
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"&&saveTimer)saveNow();});
+function started(d){return !!(d&&(d.inn||d.out||d.before.length||d.after.length||d.f.property||d.f.desc));}
+function load(){
+  try{var w=JSON.parse(localStorage.getItem("cwSnowWho")||"{}");WHO.forEach(function(i){if(w[i])$(i).value=w[i];});}catch(e){}
+  $("dateOfWork").value=ymd(new Date());
+  return store("readonly",function(s){return s.get("draft");}).then(function(d){
+    if(!started(d))return;
+    state={id:d.id,before:d.before,after:d.after,inn:d.inn,out:d.out};
+    FIELDS.forEach(function(i){if(d.f[i]!=null)$(i).value=d.f[i];});
+    boxes().forEach(function(c){c.checked=d.work.indexOf(c.value)>=0;c.closest(".check-item").classList.toggle("on",c.checked);});
+    $("resumeWhat").textContent=d.f.property?("It is for "+d.f.property+"."):"";
+    $("resume").hidden=false;
+    thumbs("before");thumbs("after");paintStamp("in");paintStamp("out");askState();
+  }).catch(function(){});
 }
-})
-.catch(function(){
-btn.disabled=false;btn.textContent="Submit Snow Report";
-err.textContent="Could not reach the server. Check your connection and try again.";
+function clearDraft(){clearTimeout(saveTimer);saveTimer=null;return store("readwrite",function(s){return s.delete("draft");}).catch(function(){});}
+(function(){var armed=false,t;$("startOver").addEventListener("click",function(){
+  var b=this;if(!armed){armed=true;b.textContent="Tap again to erase it";t=setTimeout(function(){armed=false;b.textContent="Start over";},4000);return;}
+  clearTimeout(t);clearDraft().then(function(){location.reload();});
+});})();
+document.addEventListener("input",function(e){if(e.target.id&&e.target.id!=="website"){clearErr(e.target);$("err").textContent="";}saveSoon();});
+
+/* ---------- Checkboxes and the "who asked" question ---------- */
+function boxes(){return Array.prototype.slice.call(document.querySelectorAll('input[name="work"]'));}
+function works(){return boxes().filter(function(c){return c.checked;}).map(function(c){return c.value;});}
+boxes().forEach(function(c){c.addEventListener("change",function(){c.closest(".check-item").classList.toggle("on",c.checked);clearErr(boxes()[0]);saveSoon();});});
+function needAsk(){var r=$("reason").value,d=$("depth").value;
+  return /asked/.test(r)||(!!r&&/^(Under|Ice)/.test(d)&&!/^Return/.test(r));}
+function askState(){$("askWrap").hidden=!needAsk();}
+["depth","reason"].forEach(function(i){$(i).addEventListener("change",function(){askState();clearErr(this);saveSoon();});});
+
+/* ---------- Check in and check out: device time plus a fresh GPS reading ---------- */
+var GEO_HELP={1:"Your phone is blocking location for this page. Allow location for your browser in the phone settings, then tap again.",2:"The phone could not find your location. Step outside or away from the building and tap again.",3:"Location is taking too long. Step outside and tap again."};
+function stampKey(w){return w==="in"?"inn":"out";}
+function locate(w){
+  var k=stampKey(w),btn=$(w+"Btn"),st=$(w+"St"),now=new Date(),mine=state,s=state[k];
+  if(!s){s=state[k]={time:now.toISOString()};
+    if(w==="in"){$("dateOfWork").value=ymd(now);$("arrive").value=hm(now);clearErr($("dateOfWork"));clearErr($("arrive"));}
+    else{$("depart").value=hm(now);clearErr($("depart"));}
+    saveNow();}
+  function fail(code){s.fail=code;if(mine===state){paintStamp(w);saveNow();}}
+  if(!navigator.geolocation)return fail(2);
+  btn.disabled=true;st.className="st";st.textContent="Time saved, "+clock(s.time)+". Getting your location...";
+  navigator.geolocation.getCurrentPosition(function(p){
+    s.lat=p.coords.latitude;s.lng=p.coords.longitude;s.acc=Math.round(p.coords.accuracy);s.geoTime=new Date().toISOString();delete s.fail;
+    if(mine===state){paintStamp(w);saveNow();missState();}
+  },function(e){fail(e.code||2);},{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+}
+function paintStamp(w){
+  var s=state[stampKey(w)],btn=$(w+"Btn"),st=$(w+"St"),box=$(w+"Box"),sp=btn.querySelector("span");
+  btn.disabled=false;if(!s)return;
+  var word=w==="in"?"Checked in":"Checked out";
+  if(s.lat!=null){box.classList.add("ok");btn.hidden=true;$(w+"Redo").hidden=false;st.className="st ok";
+    st.textContent=word+" at "+clock(s.time)+". Location saved, within about "+Math.round(s.acc*3.281)+" feet.";}
+  else{box.classList.remove("ok");btn.hidden=false;sp.textContent="Try location again";st.className="st bad";
+    st.textContent="Time saved, "+clock(s.time)+". "+(GEO_HELP[s.fail]||GEO_HELP[2]);}
+}
+$("inBtn").addEventListener("click",function(){locate("in");});
+$("outBtn").addEventListener("click",function(){locate("out");});
+["in","out"].forEach(function(w){$(w+"Redo").addEventListener("click",function(){this.hidden=true;state[stampKey(w)]=null;$(w+"Box").classList.remove("ok");locate(w);});});
+
+/* ---------- Photos: shrunk on the phone, stamped with the time they were added ---------- */
+var MAX={before:4,after:6},busy=0;
+function picker(w){
+  $(w+"Btn").addEventListener("click",function(){$(w+"File").click();});
+  $(w+"File").addEventListener("change",function(){
+    var files=Array.prototype.slice.call(this.files),room=MAX[w]-state[w].length,mine=state;this.value="";
+    if(!files.length)return;
+    photoMsg(w,files.length>room?"Only "+MAX[w]+" photos fit here. The extra ones were left out.":"");
+    files.slice(0,Math.max(room,0)).reduce(function(p,f){return p.then(function(){busy++;return shrink(f,w).then(function(ph){
+      if(mine===state&&state[w].length<MAX[w]){state[w].push(ph);thumbs(w);}
+    }).catch(function(){photoMsg(w,"One photo could not be read. Take it again with the camera.");}).then(function(){busy--;});});},Promise.resolve())
+    .then(function(){saveNow();missState();});
+  });
+}
+function photoMsg(w,m){var b=$(w+"Btn");clearErr(b);if(m)fieldErr(b,m);}
+function shrink(f,w){return new Promise(function(ok,no){
+  var u=URL.createObjectURL(f),img=new Image();
+  img.onerror=function(){URL.revokeObjectURL(u);no(new Error("bad image"));};
+  img.onload=function(){try{
+    var k=Math.min(1,1400/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement("canvas"),x=c.getContext("2d");
+    c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    var now=new Date(),fs=Math.max(14,Math.round(c.width/42)),h=Math.round(fs*2);
+    x.fillStyle="rgba(45,42,38,.82)";x.fillRect(0,c.height-h,c.width,h);x.fillStyle="#fff";x.font="bold "+fs+"px Verdana,sans-serif";x.textBaseline="middle";
+    x.fillText((w==="before"?"Before":"After")+", added to report "+now.toLocaleString([], {month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"}),fs*.7,c.height-h/2,c.width-fs*1.4);
+    ok({type:"image/jpeg",data:c.toDataURL("image/jpeg",.72),added:now.toISOString(),file_time:f.lastModified?new Date(f.lastModified).toISOString():""});
+  }catch(e){no(e);}};
+  img.src=u;
+});}
+function thumbs(w){var t=$(w+"Thumbs"),n=state[w].length;t.textContent="";
+  state[w].forEach(function(p,i){
+    var d=document.createElement("div"),im=document.createElement("img"),b=document.createElement("button"),s=document.createElement("span"),ic=document.createElement("i");
+    d.className="thumb";im.src=p.data;im.alt=(w==="before"?"Before":"After")+" photo "+(i+1);
+    b.type="button";b.setAttribute("aria-label","Remove "+w+" photo "+(i+1));ic.className="ic-x";s.appendChild(ic);b.appendChild(s);
+    b.addEventListener("click",function(){state[w].splice(i,1);thumbs(w);saveNow();missState();$(w+"Btn").focus();});
+    d.appendChild(im);d.appendChild(b);t.appendChild(d);});
+  $(w+"Btn").querySelector("span").textContent=n?"Add more "+w+" photos ("+n+" of "+MAX[w]+")":"Add "+w+" photos";
+  $(w+"Btn").hidden=n>=MAX[w];
+}
+picker("before");picker("after");
+
+/* ---------- Errors: said at the field and beside the send button ---------- */
+function fieldErr(el,m){var host=el.type==="checkbox"&&el.name==="work"?el.closest("fieldset"):(el.type==="checkbox"?el.closest("label"):el);
+  var p=document.createElement("p");p.className="ferr";p.id="fe-"+(el.id||"work");p.textContent=m;host.insertAdjacentElement(host.tagName==="FIELDSET"?"beforeend":"afterend",p);
+  if(el.tagName!=="BUTTON")el.setAttribute("aria-invalid","true");el.setAttribute("aria-describedby",p.id);}
+function clearErr(el){var p=$("fe-"+(el.id||"work"));if(p)p.remove();el.removeAttribute("aria-invalid");el.removeAttribute("aria-describedby");}
+function clearAll(){Array.prototype.slice.call(document.querySelectorAll(".ferr")).forEach(function(p){p.remove();});
+  Array.prototype.slice.call(document.querySelectorAll("[aria-invalid]")).forEach(function(e){e.removeAttribute("aria-invalid");e.removeAttribute("aria-describedby");});$("err").textContent="";}
+function stop(el,m){clearAll();fieldErr(el,m);$("err").textContent=m;el.scrollIntoView({block:"center"});el.focus({preventScroll:true});return false;}
+
+function missingList(){var m=[];
+  if(!state.inn||state.inn.lat==null)m.push("check-in location");
+  if(!state.out||state.out.lat==null)m.push("check-out location");
+  if(!state.before.length)m.push("before photos");
+  if(!state.after.length)m.push("after photos");
+  return m;}
+function missState(){var m=missingList();if(!m.length)$("missWrap").hidden=true;
+  $("missLabel").textContent="This report has no "+(m.length>1?m.slice(0,-1).join(", ")+" or "+m[m.length-1]:m[0]||"")+". Why?";return m;}
+function num(id,name,whole){var v=$(id).value.trim(),n=Number(v);
+  if(v===""||isNaN(n))return stop($(id),name);
+  if(n<0)return stop($(id),"This cannot be below 0.");
+  if(whole&&n!==Math.floor(n))return stop($(id),"Use a whole number.");
+  return true;}
+function check(){
+  if(!val("company"))return stop($("company"),"Add your company name.");
+  if(!val("name"))return stop($("name"),"Add the crew lead's name.");
+  if(!/^\S+@\S+\.\S+$/.test(val("email")))return stop($("email"),"Add a valid email.");
+  if(!val("phone"))return stop($("phone"),"Add a phone number.");
+  if(!val("property"))return stop($("property"),"Add the property name.");
+  if(!val("address"))return stop($("address"),"Add the service address.");
+  if(!val("dateOfWork"))return stop($("dateOfWork"),"Add the date you arrived.");
+  if(val("dateOfWork")>ymd(new Date()))return stop($("dateOfWork"),"This date is in the future. Fix the date.");
+  if(!val("arrive"))return stop($("arrive"),"Add the time you arrived.");
+  if(!val("depth"))return stop($("depth"),"Pick how much snow was there.");
+  if(!val("reason"))return stop($("reason"),"Pick why you went.");
+  askState();if(needAsk()&&!val("askedBy"))return stop($("askedBy"),"Add the name of the person who asked for this visit.");
+  var w=works();
+  if(!w.length)return stop(boxes()[0],"Check at least one type of work.");
+  if(!val("desc"))return stop($("desc"),"List the areas you cleared or treated.");
+  if(!num("headcount","Add how many people were on site.",true))return false;
+  if(Number(val("headcount"))<1)return stop($("headcount"),"At least 1 person had to be there.");
+  if(!num("truckHours","Add truck hours. Enter 0 if no truck worked."))return false;
+  if(!num("shovelers","Add how many people shoveled. Enter 0 if nobody did.",true))return false;
+  if(!num("shovelHours","Add total shovel hours. Enter 0 if nobody shoveled."))return false;
+  if(!num("bags","Add bags of ice melt. Enter 0 if none."))return false;
+  if(!val("depart"))return stop($("depart"),"Add the time you left.");
+  var tH=Number(val("truckHours")),sH=Number(val("shovelHours")),sN=Number(val("shovelers")),hc=Number(val("headcount")),bg=Number(val("bags"));
+  var truck=/Truck/.test(w.join()),hand=/Hand/.test(w.join()),melt=/ice melt/.test(w.join());
+  if(tH<=0&&sH<=0)return stop($("truckHours"),"Truck hours and shovel hours are both 0. One has to be above 0 to bill a visit.");
+  if(truck&&tH<=0)return stop($("truckHours"),"You checked truck work. Add the truck hours.");
+  if(!truck&&tH>0)return stop(boxes()[0],"You entered truck hours. Check the truck work you did.");
+  if(hand&&sH<=0)return stop($("shovelHours"),"You checked hand work. Add the shovel hours.");
+  if(!hand&&sH>0)return stop(boxes()[0],"You entered shovel hours. Check the hand work you did.");
+  if(sH>0&&sN<1)return stop($("shovelers"),"You entered shovel hours but 0 people shoveling. Fix one of them.");
+  if(sN>hc)return stop($("shovelers"),"More people shoveling than crew on site. Fix the counts.");
+  if(melt&&bg<=0)return stop($("bags"),"You checked ice melt. Add the bags you used.");
+  if(!melt&&bg>0)return stop(boxes()[0],"You entered bags of ice melt. Check how it was spread.");
+  var mins=minsOf(val("depart"))-minsOf(val("arrive"));if(mins<0)mins+=1440;
+  if(mins===0)return stop($("depart"),"You arrived and left at the same time. Fix the times.");
+  if(mins>960)return stop($("depart"),"That is more than 16 hours on site. Fix the times.");
+  var on=mins/60;
+  if(tH>on+.01)return stop($("truckHours"),"Truck hours are more than your time on site ("+on.toFixed(2)+" hours). Fix the times or the hours.");
+  if(sH>on*sN+.01)return stop($("shovelHours"),"That is more shovel time than "+sN+(sN===1?" person":" people")+" could work in "+on.toFixed(2)+" hours. Fix the numbers.");
+  if(busy)return stop($("afterBtn"),"Your photos are still loading. Try again in a moment.");
+  var m=missState();
+  if(m.length&&!val("missing")){$("missWrap").hidden=false;return stop($("missing"),"Add what is missing, or say why you cannot.");}
+  if(!$("cert").checked)return stop($("cert"),"Check the box to certify the report.");
+  return {onsite:Math.round(on*100)/100,work:w,missing:m};
+}
+function payload(c){
+  var i=state.inn||{},o=state.out||{},g=i.lat!=null?i:o;
+  function map(s){return s.lat!=null?"https://maps.google.com/?q="+s.lat+","+s.lng:"";}
+  function ph(slot){return state[slot].map(function(p){return {slot:slot,type:p.type,data:p.data,added:p.added,file_time:p.file_time};});}
+  return {kind:"snow_report",v:2,client_id:state.id,website:$("website").value,
+    company:val("company"),name:val("name"),email:val("email"),phone:val("phone"),
+    property_name:val("property"),address:val("address"),date_of_service:val("dateOfWork"),arrive_time:val("arrive"),depart_time:val("depart"),
+    onsite_hours:c.onsite,headcount:val("headcount"),work_performed:c.work.join("; "),description:val("desc"),
+    truck_hours:val("truckHours"),shovelers:val("shovelers"),shovel_hours:val("shovelHours"),ice_melt_bags:val("bags"),
+    snow_depth:val("depth"),visit_reason:val("reason"),asked_by:needAsk()?val("askedBy"):"",site_contact:val("contact"),
+    missing:c.missing.join(", "),missing_reason:c.missing.length?val("missing"):"",notes:val("notes"),
+    geo_lat:g.lat!=null?g.lat:"",geo_lng:g.lat!=null?g.lng:"",geo_accuracy_m:g.lat!=null?g.acc:"",maps_link:map(g),
+    checkin_time:i.time||"",checkin_lat:i.lat!=null?i.lat:"",checkin_lng:i.lat!=null?i.lng:"",checkin_geo_time:i.geoTime||"",
+    checkout_time:o.time||"",checkout_lat:o.lat!=null?o.lat:"",checkout_lng:o.lat!=null?o.lng:"",checkout_acc:o.lat!=null?o.acc:"",checkout_map:map(o),
+    sent_time:new Date().toISOString(),certified:"Yes",photos:ph("before").concat(ph("after"))};
+}
+$("send").addEventListener("click",function(){
+  clearAll();var c=check();if(!c)return;
+  var btn=$("send"),p=payload(c),n=p.photos.length;
+  btn.disabled=true;btn.textContent=n?"Sending "+n+(n===1?" photo...":" photos..."):"Sending...";
+  function back(m){btn.disabled=false;btn.textContent="Send snow report";$("err").textContent=m;}
+  saveNow().then(function(){return fetch(WEBHOOK,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)});})
+  .then(function(r){return r.json();}).then(function(j){
+    if(!j||!j.ok)return back("Not sent. "+((j&&j.error)||"City Wide's system did not accept it.")+" Your report is still saved here.");
+    state=fresh();clearDraft();
+    $("formzone").hidden=true;$("formzone").style.display="none";$("done").hidden=false;
+    $("doneWhat").textContent=p.property_name+", "+p.address+". On site "+clock2(p.arrive_time)+" to "+clock2(p.depart_time)+", "+n+(n===1?" photo.":" photos.");
+    $("woid").textContent=j.report_id||"Received";window.scrollTo(0,0);$("done").focus();
+  }).catch(function(){back("Not sent. There may be no signal here. Your report is saved on this phone, so open this page again when you have signal and tap Send.");});
 });
-});
+function clock2(t){var p=t.split(":"),h=+p[0];return (h%12||12)+":"+p[1]+(h>=12?" PM":" AM");}
+$("again").addEventListener("click",function(){location.href="snow-report.html";});
+load();
 </script>
 </body>
 </html>
