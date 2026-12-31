@@ -1,0 +1,72 @@
+// Robert's two Betco lists for the Ops Hub page "Recommend an order" (Dec 30 2026).
+// cw-ops-desk/recommend-order.html shows these lists first. shop/index.html loads "products" only for a
+// vendor who opened a recommended order, and keeps them out of browsing and search, so the public shop
+// does not change. If one of these ids is later added to the catalog Sheet or config.js, that one wins.
+// Betco is ordered from Brady. It is not kept at the City Wide office, so never mark it in stock.
+window.CW_REC_LISTS = {
+  lists: [
+    { title: "Betco FastDraw, with dispenser", ids: ["P182", "F010", "P183", "P184", "F014", "F015", "F016", "P187", "F017", "F022", "F023"] },
+    { title: "Betco, no dispenser", ids: ["F011", "F012", "F013", "F018", "F019", "F020", "F021", "F022", "F023"] },
+    { title: "Uniforms", category: "Uniforms" }
+  ],
+  // What one price buys, for items sold by the case.
+  units: { F014: "per case of 4", F015: "per case of 4", F016: "per case of 4", P187: "per case of 4", F017: "per case" },
+  products: [
+    { id: "F010", name: "Betco FastDraw 37 Spectaculoso Floor & All-Purpose Cleaner, 2 Liter", sku: "102347-00",
+        categories: "FastDraw; Chemicals; Floor Cleaners", fulfillment: "Supplier Order", source: "Brady",
+        price: 21.18, image: "img/betco-fd37-spectaculoso.jpg",
+        description: "CONCENTRATE for the FastDraw dispenser. Floors and everyday surfaces. One 2 liter bottle." },
+    { id: "F011", name: "Betco Spectaculoso Floor & All-Purpose Cleaner, 1 Gallon", sku: "CD9509",
+        categories: "Chemicals; Floor Cleaners", fulfillment: "Supplier Order", source: "Brady",
+        price: 13.13, image: "img/betco-gal-spectaculoso.jpg",
+        description: "CONCENTRATE. No dispenser needed. Mix it by the label directions. One gallon." },
+    { id: "F012", name: "Betco Clear Image Glass Cleaner, Ready to Use, 1 Gallon", sku: "19204-00",
+        categories: "Chemicals", fulfillment: "Supplier Order", source: "Brady",
+        price: 20.93, image: "img/betco-gal-clearimage.jpg",
+        description: "RTU (ready to use). No mixing. Fill the spray bottle straight from the jug. One gallon." },
+    { id: "F013", name: "Betco AF79 Restroom Cleaner & Disinfectant, 1 Gallon", sku: "CD9304",
+        categories: "Chemicals; Restroom", fulfillment: "Supplier Order", source: "Brady",
+        price: 24.50, image: "img/betco-gal-af79.jpg",
+        description: "CONCENTRATE. No dispenser needed. Mix it by the label directions. One gallon." },
+    { id: "F014", name: "Betco FastDraw 16 Sure Bet II Foaming Disinfectant, 2 Liter (Case of 4)", sku: "CK9316",
+        categories: "FastDraw; Chemicals; Restroom", fulfillment: "Supplier Order", source: "Brady",
+        price: 125.02, image: "img/betco-fd-surebet.jpg",
+        description: "CONCENTRATE for the FastDraw dispenser. Foaming disinfectant. Order it only if your building needs it. Case of four 2 liter bottles." },
+    { id: "F015", name: "Betco FastDraw 44 Quat-Stat 5 Disinfectant, 2 Liter (Case of 4)", sku: "CK9318",
+        categories: "FastDraw; Chemicals", fulfillment: "Supplier Order", source: "Brady",
+        price: 203.40, image: "img/betco-fd-quatstat.jpg",
+        description: "CONCENTRATE for the FastDraw dispenser. Disinfectant. Order it only if your building needs it. Case of four 2 liter bottles." },
+    { id: "F016", name: "Betco FastDraw 25 Speedex Heavy Duty Degreaser, 2 Liter (Case of 4)", sku: "52847-00",
+        categories: "FastDraw; Chemicals", fulfillment: "Supplier Order", source: "Brady",
+        price: 181.54, image: "img/betco-fd-speedex.jpg",
+        description: "CONCENTRATE for the FastDraw dispenser. Heavy duty degreaser. Order it only if your building needs it. Case of four 2 liter bottles." },
+    { id: "F017", name: "KleenLine Pro Stainless Steel Cleaner & Polish, Aerosol (Case)", sku: "KL-AEROSSPOLISHOB-CS",
+        categories: "Chemicals", fulfillment: "Supplier Order", source: "Brady",
+        price: 94.55, image: "img/kleenline-stainless.jpg",
+        description: "Ready to use stainless steel cleaner and polish. Sold by the case." },
+    { id: "F018", name: "Betco Sure Bet II Foaming Disinfectant, 1 Gallon", sku: "CA9315",
+        categories: "Chemicals; Restroom", fulfillment: "Supplier Order", source: "Brady",
+        price: 34.78, image: "img/betco-gal-surebet.jpg",
+        description: "CONCENTRATE. Mix it by the label directions. Order it only if your building needs it. One gallon." },
+    { id: "F019", name: "Betco Quat-Stat 5 Disinfectant, 1 Gallon", sku: "CF9312",
+        categories: "Chemicals", fulfillment: "Supplier Order", source: "Brady",
+        price: 68.57, image: "img/betco-gal-quatstat.jpg",
+        description: "CONCENTRATE. Mix it by the label directions. Order it only if your building needs it. One gallon." },
+    { id: "F020", name: "Betco Speedex Heavy Duty Degreaser, Ready to Use, 32 oz", sku: "CE9312",
+        categories: "Chemicals", fulfillment: "Supplier Order", source: "Brady",
+        price: 4.48, image: "img/betco-speedex-rtu.jpg",
+        description: "RTU (ready to use). Heavy duty degreaser. One 32 ounce spray bottle." },
+    { id: "F021", name: "KleenLine Pro Stainless Steel Cleaner & Polish, Aerosol (Each)", sku: "KL-AEROSSPOLISHOB",
+        categories: "Chemicals", fulfillment: "Supplier Order", source: "Brady",
+        price: 8.53, image: "img/kleenline-stainless.jpg",
+        description: "Ready to use stainless steel cleaner and polish. One can." },
+    { id: "F022", name: "Spray Bottle, 32 oz", sku: "AQ0032",
+        categories: "Chemicals; Cleaning Tools", fulfillment: "Supplier Order", source: "Brady",
+        price: 1.95, image: "img/spray-bottle-32.jpg",
+        description: "Plain 32 oz spray bottle. The trigger is sold separately. City Wide supplies the label." },
+    { id: "F023", name: "Trigger Sprayer, 9 in", sku: "BD1006",
+        categories: "Chemicals; Cleaning Tools", fulfillment: "Supplier Order", source: "Brady",
+        price: 1.95, image: "img/trigger-9in.jpg",
+        description: "9 inch trigger for the 32 oz spray bottle." }
+  ]
+};

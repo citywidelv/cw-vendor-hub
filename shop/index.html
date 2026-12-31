@@ -14,6 +14,7 @@
 <script src="sale.js?v=20261221b"></script>
 <script src="payplan-terms.js?v=20261221e"></script>
 <script src="img/map.js?v=20261121"></script>
+<script src="betco-list.js?v=20261230"></script>
 <style>
 :root{
   --cw-red:#D22730; --cw-black:#2D2A26; --cw-grey:#636466; --cw-white:#FFFFFF;
@@ -641,6 +642,7 @@ async function fetchCatalogText(){
   const res = await fetch("catalog.csv?v="+Date.now());
   return res.text();
 }
+const onShelf=()=>PRODUCTS.filter(p=>!p.recOnly);
 async function load(){
   const rows = parseCSV(await fetchCatalogText());
   const hd = rows[0];
@@ -671,14 +673,17 @@ async function load(){
     };
   }).filter(p=>p.active && (starterLive() || !p.categories.includes("Starter Chemical Orders")));
   // Products that are not on the Sheet yet (CFG.EXTRA_PRODUCTS). A Sheet row with the same id wins.
-  (CFG.EXTRA_PRODUCTS||[]).forEach(x=>{
+  // recOnly: Betco items the shop does not list yet (betco-list.js). Only a vendor with a recommended
+  // order gets them, and only in the cart. onShelf() keeps them out of browsing, search and counts.
+  const recItems=recHas()?((window.CW_REC_LISTS||{}).products||[]).map(x=>({...x,recOnly:true})):[];
+  (CFG.EXTRA_PRODUCTS||[]).concat(recItems).forEach(x=>{
     if(PRODUCTS.some(p=>p.id===x.id)) return;
     PRODUCTS.push({id:x.id, name:x.name, sku:x.sku||x.id,
       categories:(x.categories||"").split(";").map(s=>s.trim()).filter(Boolean),
       fulfillment:x.fulfillment||"Supplier Order", source:x.source||"", cost:0, margin_pct:"",
       price:Number(x.price)||0, stock:null, sizes:x.sizes||[], size_prices:x.size_prices||{}, image:x.image||"",
       description:x.description||"", colors:x.colors||[], logo:x.logo||"", supplier_sku:x.supplier_sku||"",
-      list_price:0, kit_items:[], featured:false, active:true});
+      list_price:0, kit_items:[], featured:false, active:true, recOnly:!!x.recOnly});
   });
   // Extra categories for Sheet rows (CFG.EXTRA_CATEGORIES: {id:["Category"]}), set in coats.js.
   Object.entries(CFG.EXTRA_CATEGORIES||{}).forEach(([id,cats])=>{
@@ -704,7 +709,7 @@ async function load(){
 // ---------- Filters ----------
 function catList(){
   const cats = new Set();
-  PRODUCTS.forEach(p=>p.categories.forEach(c=>cats.add(c)));
+  onShelf().forEach(p=>p.categories.forEach(c=>cats.add(c)));
   const order = ["Starter Chemical Orders","Desert Dust Sheets","EnvirOx","Uniforms","Coats & Jackets","New Building Items","Apartments 5 Days","Apartments 7 Days","Chemicals","Cleaning Tools","Mopping",
     "Sweeping & Dust Mopping","Window Cleaning","High Dusting","TruShot","FastDraw","3M Flow Control","Carpet Spotters","Vacuums","Floor Machines",
     "Floor Cleaners","Carts & Dollies","Equipment","PPE","Storage","Kitchens (Sands)","Octapharma"];
@@ -794,7 +799,7 @@ window.addEventListener("resize",measureBar);
 function filtered(){
   const q=(document.getElementById("search").value||"").toLowerCase().trim();
   const gset = (activeGroup && activeCat==="All") ? new Set(groupCats(activeGroup)) : null;
-  let list=PRODUCTS.filter(p=>{
+  let list=onShelf().filter(p=>{
     if(activeCat==="__WH__" && p.fulfillment!=="Warehouse") return false;
     if(activeCat!=="All" && activeCat!=="__WH__" && activeCat!=="__ALL__" && !p.categories.includes(activeCat)) return false;
     if(gset && !p.categories.some(c=>gset.has(c))) return false;
@@ -954,7 +959,7 @@ function renderSaleBar(){
   const bar=document.getElementById("salebar"), live=SALE.on();
   if(saleWasOn!==null && saleWasOn!==live){ saleWasOn=live; render(); if(document.getElementById("drawer").classList.contains("show")) renderDrawer(); return; }
   saleWasOn=live;
-  const items=live?PRODUCTS.filter(p=>onSale(p)):[];
+  const items=live?onShelf().filter(p=>onSale(p)):[];
   bar.hidden=!items.length;
   if(!items.length){ measureBar(); return; }
   const max=Math.max(...items.map(p=>SALE.pctOff(regPrice(p),displayPrice(p))));
@@ -982,7 +987,7 @@ function render(){
   // band is a config.js edit plus a category on the Sheet rows, no page change.
   // CFG.KIT_BAND renders first (the apartment community kits), CFG.SPOTLIGHT under it.
   const bands=[CFG.KIT_BAND, CFG.SPOTLIGHT].filter(b=>b&&b.category)
-    .map(b=>({cfg:b, items:PRODUCTS.filter(p=>p.categories.includes(b.category))}))
+    .map(b=>({cfg:b, items:onShelf().filter(p=>p.categories.includes(b.category))}))
     .filter(b=>b.items.length>0);
   const showSpot = showFeat && bands.length>0;
   const bandsEl=document.getElementById("bands");
@@ -994,13 +999,13 @@ function render(){
   // First view: the category list. Counts come from the live catalog.
   document.getElementById("catWrap").style.display=showFeat?"":"none";
   if(showFeat){
-    document.getElementById("catCount").textContent=`${PRODUCTS.length} products`;
+    document.getElementById("catCount").textContent=`${onShelf().length} products`;
     const wide=window.matchMedia("(min-width:641px)").matches;
     document.getElementById("catdir").innerHTML=GROUPS.map(g=>{
       const cats=groupCats(g.key); if(!cats.length) return "";
       if(g.key===KIT_GROUP) return `<a class="kitlink" href="${KIT_URL}"><b>Build a Starter Kit</b><span>Starting a new building or an apartment community? Answer four questions and the kit builds itself, with the kit discount.</span></a>`;
       return `<details${wide?" open":""}><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>${esc(g.key)}<span>${cats.length} ${cats.length===1?"category":"categories"}</span></summary>${
-        cats.map(c=>`<button type="button" data-cat="${esc(c)}">${esc(c)}<span>${PRODUCTS.filter(p=>p.categories.includes(c)).length}</span></button>`).join("")}</details>`;
+        cats.map(c=>`<button type="button" data-cat="${esc(c)}">${esc(c)}<span>${onShelf().filter(p=>p.categories.includes(c)).length}</span></button>`).join("")}</details>`;
     }).join("");
   }
   // Inside a featured category, show its write-up above the products.
@@ -1065,6 +1070,7 @@ function resetView(){activeCat="All";activeGroup=null;document.getElementById("s
 // REC is kept in localStorage (cw_rec) so a reload keeps the vendor's changes.
 let REC=null, recPay="";
 function recToken(){ const m=(location.hash||"").match(/^#order=([A-Za-z0-9_-]+)$/); return m?m[1]:""; }
+function recHas(){ try{ return !!(recToken()||localStorage.getItem("cw_rec")); }catch(e){ return !!recToken(); } }
 function recSave(){ try{ localStorage.setItem("cw_rec",JSON.stringify(REC)); }catch(e){} }
 function recDecode(t){
   try{
